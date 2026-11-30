@@ -122,6 +122,7 @@ export interface DownloadPageTranslations {
   comingSoon: string
   latestStable: string
   previousBuild: string
+  inAppUpdateAvailable: string
   availableOnPlay: string
   download: string
   getOnPlay: string
@@ -353,6 +354,7 @@ export const translations: Record<"en" | "ar", TranslationSchema> = {
       comingSoon: "Coming Soon",
       latestStable: "Latest Stable",
       previousBuild: "Previous Build",
+      inAppUpdateAvailable: "In-App Update Available",
       availableOnPlay: "Available on Google Play",
       download: "Download",
       getOnPlay: "Get on Google Play",
@@ -560,6 +562,7 @@ export const translations: Record<"en" | "ar", TranslationSchema> = {
       comingSoon: "قريباً",
       latestStable: "أحدث إصدار مستقر",
       previousBuild: "إصدار سابق",
+      inAppUpdateAvailable: "تحديث داخل التطبيق متوفر",
       availableOnPlay: "متاح على Google Play",
       download: "تحميل",
       getOnPlay: "تحميل من Google Play",

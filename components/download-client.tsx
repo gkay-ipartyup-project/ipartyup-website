@@ -13,6 +13,7 @@ import type { LatestDownloads, PlatformDownload } from "@/lib/public-data"
 const EMPTY: LatestDownloads = {
   latest_version: null,
   latest_published_at: null,
+  android_base_version: null,
   windows: null,
   macos: null,
 }
@@ -31,6 +32,7 @@ async function getLatestDownloads(): Promise<LatestDownloads> {
     return {
       latest_version: json.latest_version ?? null,
       latest_published_at: json.latest_published_at ?? null,
+      android_base_version: json.android_base_version ?? null,
       windows: json.windows ?? null,
       macos: json.macos ?? null,
     }
@@ -42,6 +44,18 @@ async function getLatestDownloads(): Promise<LatestDownloads> {
 function formatVersion(v: string | null | undefined): string {
   if (!v) return ""
   return v.startsWith("v") ? v : `v${v}`
+}
+
+function isNewerVersion(candidate: string | null | undefined, baseline: string | null | undefined): boolean {
+  if (!candidate || !baseline) return false
+  const ca = candidate.replace(/^v/i, "").split(".").map((n) => Number.parseInt(n, 10) || 0)
+  const ba = baseline.replace(/^v/i, "").split(".").map((n) => Number.parseInt(n, 10) || 0)
+  const len = Math.max(ca.length, ba.length)
+  for (let i = 0; i < len; i++) {
+    const diff = (ca[i] || 0) - (ba[i] || 0)
+    if (diff !== 0) return diff > 0
+  }
+  return false
 }
 
 function formatReleaseDate(iso: string | null | undefined, isArabic: boolean): string {
@@ -60,6 +74,7 @@ function PlatformCard({
   iconSrc,
   download,
   externalUrl,
+  baseVersion,
   latestVersion,
   loading,
 }: {
@@ -67,29 +82,20 @@ function PlatformCard({
   iconSrc: string
   download: PlatformDownload | null
   externalUrl?: string
+  baseVersion?: string | null
   latestVersion: string | null
   loading: boolean
 }) {
   const { t, isArabic } = useLanguage()
   const isExternalStore = !!externalUrl
   const available = isExternalStore || !!download
-  const version = download ? formatVersion(download.version) : null
+  const installedVersionRaw = isExternalStore
+    ? baseVersion || latestVersion
+    : download?.version ?? null
+  const version = installedVersionRaw ? formatVersion(installedVersionRaw) : null
   const dateLabel = download ? formatReleaseDate(download.published_at, isArabic) : ""
-  const isBackVersion =
-    !isExternalStore && available && latestVersion && download!.version !== latestVersion
-
-  let statusLabel: string
-  if (isExternalStore) {
-    statusLabel = t.download.availableOnPlay
-  } else if (loading) {
-    statusLabel = t.download.checkingLatest
-  } else if (!available) {
-    statusLabel = t.download.comingSoon
-  } else if (isBackVersion) {
-    statusLabel = t.download.previousBuild
-  } else {
-    statusLabel = t.download.latestStable
-  }
+  const hasInAppUpdate =
+    available && isNewerVersion(latestVersion, installedVersionRaw)
 
   const handleDownload = () => {
     if (!download) return
@@ -121,38 +127,28 @@ function PlatformCard({
 
         {/* Clean high-contrast typography (no dull stroke pill boxes) */}
         <div className="mb-6 flex min-h-[44px] flex-col items-center justify-center gap-1">
-          <span
-            className={`text-xs font-bold uppercase tracking-wider ${
-              !available
-                ? "text-white/40"
-                : isBackVersion
-                  ? "text-amber-300"
-                  : "text-[#1ed765]"
-            }`}
-          >
-            {statusLabel}
-          </span>
-
           {isExternalStore ? (
-            <span className="text-xs font-medium text-white/55">
-              {latestVersion ? `${formatVersion(latestVersion)} · Google Play` : "Google Play"}
+            <span className="text-xs font-semibold text-white/75">
+              {version ? `${version} · Google Play` : "Google Play"}
             </span>
           ) : available ? (
-            <span className="text-xs font-medium text-white/55">
+            <span className="text-xs font-semibold text-white/75">
               {version}
               {dateLabel ? ` · ${dateLabel}` : ""}
             </span>
           ) : loading ? (
-            <span className="text-xs font-medium text-white/20">&nbsp;</span>
-          ) : (
             <span className="text-xs font-medium text-white/40">
+              {t.download.checkingLatest}
+            </span>
+          ) : (
+            <span className="text-xs font-bold uppercase tracking-wider text-white/40">
               {t.download.comingSoon}
             </span>
           )}
 
-          {isBackVersion && latestVersion && (
-            <span className="text-[11px] font-medium text-amber-300/75">
-              {formatVersion(latestVersion)} {isArabic ? "متوفر" : "available"}
+          {hasInAppUpdate && latestVersion && (
+            <span className="text-xs font-semibold text-[#1ed765]">
+              {t.download.inAppUpdateAvailable} · {formatVersion(latestVersion)}
             </span>
           )}
         </div>
@@ -387,6 +383,7 @@ export function DownloadClient({
       iconSrc: "/android.webp",
       download: null,
       externalUrl: GOOGLE_PLAY_URL,
+      baseVersion: data?.android_base_version ?? null,
       latestVersion: data?.latest_version ?? null,
       loading: false,
     },

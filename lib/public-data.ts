@@ -15,6 +15,7 @@ export interface PlatformDownload {
 export interface LatestDownloads {
   latest_version: string | null
   latest_published_at: string | null
+  android_base_version?: string | null
   windows: PlatformDownload | null
   macos: PlatformDownload | null
 }
@@ -67,6 +68,7 @@ export async function fetchInitialLatestDownloads(): Promise<LatestDownloads | n
     return {
       latest_version: json.latest_version ?? null,
       latest_published_at: json.latest_published_at ?? null,
+      android_base_version: json.android_base_version ?? null,
       windows: json.windows ?? null,
       macos: json.macos ?? null,
     }
