@@ -1,378 +1,330 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 
-import type { ComponentType } from "react";
+declare global {
+  interface Window {
+    __IPU_AUTH_CALLBACK__?: {
+      hash: string;
+      search: string;
+    };
+  }
+}
 
-const Lottie = dynamic<Record<string, any>>(
-  () =>
-    import("lottie-react").then(
-      (mod) =>
-        ((mod as unknown as { default?: ComponentType<Record<string, any>> })
-          .default ??
-          (mod as unknown as ComponentType<Record<string, any>>))
-    ),
-  { ssr: false }
-);
+/**
+ * Triggers the custom `ipartyup://` protocol via a temporary hidden iframe so
+ * Chromium / Comet / Brave / Safari wake the desktop app WITHOUT aborting or
+ * replacing the top-level callback tab.
+ */
+function launchDeepLinkInBackground(url: string) {
+  if (!url || !url.startsWith("ipartyup://")) return;
+  try {
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.style.opacity = "0";
+    iframe.style.pointerEvents = "none";
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.src = url;
+    document.body.appendChild(iframe);
+    window.setTimeout(() => {
+      try {
+        iframe.remove();
+      } catch {
+        // ignore
+      }
+    }, 600);
+  } catch {
+    // ignore - manual button click remains available
+  }
+}
 
 export default function AuthCallbackPage() {
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
-  const [tickData, setTickData] = useState<object | null>(null);
-  const [deepLinkUrl, setDeepLinkUrl] = useState("ipartyup://");
-  const [debugInfo, setDebugInfo] = useState<string>("");
-  const lottieRef = useRef<any>(null);
+  const [errorReason, setErrorReason] = useState<string>("");
+  const [reopenNotice, setReopenNotice] = useState<boolean>(false);
+  // Keep sensitive deep-link payload in memory only (never rendered in href or URL bar)
+  const deepLinkRef = useRef<string>("ipartyup://");
 
   useEffect(() => {
-    fetch("/animated-icons/tick-circle.json")
-      .then((res) => res.json())
-      .then((data) => setTickData(data));
-  }, []);
+    const captured = window.__IPU_AUTH_CALLBACK__;
+    if (captured) {
+      delete window.__IPU_AUTH_CALLBACK__;
+    }
 
-  useEffect(() => {
-    const hash = window.location.hash;
-    const hashParams = hash && hash.length > 1 ? new URLSearchParams(hash.substring(1)) : null;
-    const searchParams = new URLSearchParams(window.location.search);
+    const rawHash = captured?.hash ?? window.location.hash ?? "";
+    const rawSearch = captured?.search ?? window.location.search ?? "";
 
-    // Supabase reports OAuth failures (e.g. access_denied, invalid redirect,
-    // bad_oauth_state) the same way it reports success: appended to the URL
-    // *hash*, not the query string. The previous version only checked
-    // `window.location.search`, so real errors were silently swallowed and
-    // this page always fell through to a fake "success" screen that linked
-    // to a deep link with no tokens in it.
+    if (window.location.hash || window.location.search) {
+      try {
+        window.history.replaceState(null, document.title, window.location.pathname);
+      } catch {
+        // ignore
+      }
+    }
+
+    const hashParams =
+      rawHash && rawHash.length > 1 ? new URLSearchParams(rawHash.substring(1)) : null;
+    const searchParams =
+      rawSearch && rawSearch.length > 1 ? new URLSearchParams(rawSearch.substring(1)) : null;
+
     const oauthError =
       hashParams?.get("error_description") ||
       hashParams?.get("error") ||
-      searchParams.get("error_description") ||
-      searchParams.get("error");
+      searchParams?.get("error_description") ||
+      searchParams?.get("error");
 
-    if (hashParams?.get("access_token")) {
-      const fullDeepLink = `ipartyup://auth/callback?${hash.substring(1)}`;
-      setDeepLinkUrl(fullDeepLink);
+    const pkceCode = searchParams?.get("code") || hashParams?.get("code");
+    const legacyAccessToken = hashParams?.get("access_token") || searchParams?.get("access_token");
+
+    if (pkceCode) {
+      // Preferred OAuth 2.0 PKCE flow: only a single-use opaque code is passed
+      // to the desktop app; no Supabase JWT ever appears in the browser.
+      const fullDeepLink = `ipartyup://auth/callback?code=${encodeURIComponent(pkceCode)}`;
+      deepLinkRef.current = fullDeepLink;
       setStatus("success");
 
-      // Best-effort only: Chrome (and most Chromium/WebKit browsers) will
-      // only navigate to a non-http custom scheme like ipartyup:// when it's
-      // the direct result of a real click. A timer-fired `location.href`
-      // (no matter how short the delay) is silently swallowed -- no error,
-      // no prompt, nothing happens. So we still attempt it immediately in
-      // case the browser treats this navigation as part of the same user
-      // gesture chain that started the OAuth flow, but we never rely on it:
-      // the "Open iPartyUp" button below (a real <a href>, clicked directly
-      // by the user) is the reliable path.
-      try {
-        window.location.href = fullDeepLink;
-      } catch {
-        // ignore — button below is the reliable fallback
-      }
-    } else if (oauthError) {
-      console.error("[AuthCallback] OAuth error:", oauthError);
-      setDebugInfo(oauthError);
-      setStatus("error");
-    } else {
-      // No tokens and no explicit error — treat as a failure instead of
-      // showing a misleading "success" screen with a dead deep link. Shown
-      // on-screen (not just console) because a full-page redirect often
-      // clears the console before anyone gets a chance to read it.
-      const info = `No auth data received (hash: "${hash || "(empty)"}", search: "${window.location.search || "(empty)"}")`;
-      console.error("[AuthCallback]", info);
-      setDebugInfo(info);
-      setStatus("error");
+      const timer = window.setTimeout(() => {
+        launchDeepLinkInBackground(fullDeepLink);
+      }, 180);
+      return () => window.clearTimeout(timer);
     }
+
+    if (legacyAccessToken) {
+      // Backwards-compatible support for already-installed desktop builds prior to PKCE.
+      // The URL bar was already scrubbed to /auth/callback before paint.
+      const cleanQuery = rawHash.length > 1 ? rawHash.substring(1) : rawSearch.substring(1);
+      const fullDeepLink = `ipartyup://auth/callback?${cleanQuery}`;
+      deepLinkRef.current = fullDeepLink;
+      setStatus("success");
+
+      const timer = window.setTimeout(() => {
+        launchDeepLinkInBackground(fullDeepLink);
+      }, 180);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (oauthError) {
+      setErrorReason(oauthError);
+      setStatus("error");
+      return;
+    }
+
+    setErrorReason("No sign-in session was returned. Please start sign-in from the iPartyUp app.");
+    setStatus("error");
+  }, []);
+
+  const handleOpenApp = useCallback(() => {
+    launchDeepLinkInBackground(deepLinkRef.current);
+    setReopenNotice(true);
   }, []);
 
   const isError = status === "error";
 
   return (
-    <div className="min-h-screen bg-[#050505] flex items-center justify-center relative overflow-hidden select-none">
-      {/* Hidden scrollbar */}
+    <div className="min-h-screen bg-[#080a0d] flex items-center justify-center relative overflow-x-clip select-none px-4 py-8">
       <style>{`
-        html, body { scrollbar-width: none; -ms-overflow-style: none; }
-        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
-
-        @keyframes authGlow {
-          0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
-          50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-        }
-        @keyframes authFloat {
-          0%, 100% { transform: translateY(0) translateX(0); opacity: 0.5; }
-          25% { transform: translateY(-30px) translateX(15px); opacity: 1; }
-          50% { transform: translateY(-15px) translateX(-8px); opacity: 0.7; }
-          75% { transform: translateY(-35px) translateX(20px); opacity: 0.9; }
-        }
         @keyframes fadeUp {
-          0% { opacity: 0; transform: translateY(24px); }
+          0% { opacity: 0; transform: translateY(16px); }
           100% { opacity: 1; transform: translateY(0); }
         }
-        @keyframes shimmerBtn {
-          0% { background-position: -200% center; }
-          100% { background-position: 200% center; }
-        }
         @keyframes cardEntry {
-          0% { opacity: 0; transform: translateY(32px) scale(0.97); }
+          0% { opacity: 0; transform: translateY(20px) scale(0.98); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes borderGlow {
-          0%, 100% { border-color: rgba(29,185,84,0.08); }
-          50% { border-color: rgba(29,185,84,0.2); }
         }
         @keyframes spinnerRotate {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
-        @keyframes pulseRing {
-          0% { transform: scale(0.95); opacity: 0.5; }
-          50% { transform: scale(1.05); opacity: 1; }
-          100% { transform: scale(0.95); opacity: 0.5; }
+        @keyframes tickPop {
+          0% { transform: scale(0.65); opacity: 0; }
+          65% { transform: scale(1.06); opacity: 1; }
+          100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes tickDraw {
+          0% { stroke-dashoffset: 36; }
+          100% { stroke-dashoffset: 0; }
         }
       `}</style>
 
-      {/* Animated background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full"
-          style={{
-            background: isError
-              ? "radial-gradient(circle, rgba(239,68,68,0.08) 0%, rgba(239,68,68,0.02) 40%, transparent 70%)"
-              : "radial-gradient(circle, rgba(29,185,84,0.1) 0%, rgba(29,185,84,0.02) 40%, transparent 70%)",
-            animation: "authGlow 5s ease-in-out infinite",
-          }}
-        />
-        {!isError && (
-          <div
-            className="absolute top-[30%] right-[20%] w-[400px] h-[400px] rounded-full"
-            style={{
-              background: "radial-gradient(circle, rgba(29,185,84,0.04) 0%, transparent 60%)",
-              animation: "authGlow 7s ease-in-out infinite reverse",
-            }}
-          />
-        )}
-        {/* Floating particles */}
-        {[
-          { w: 2, l: 12, t: 8, d: 6, dl: 0.5 },
-          { w: 3, l: 85, t: 15, d: 9, dl: 2.1 },
-          { w: 1, l: 45, t: 72, d: 7, dl: 1.3 },
-          { w: 2, l: 22, t: 88, d: 11, dl: 3.8 },
-          { w: 3, l: 68, t: 34, d: 8, dl: 0.9 },
-          { w: 1, l: 91, t: 62, d: 10, dl: 4.2 },
-          { w: 2, l: 37, t: 19, d: 6, dl: 1.7 },
-          { w: 1, l: 74, t: 81, d: 12, dl: 2.5 },
-          { w: 3, l: 8, t: 45, d: 7, dl: 0.3 },
-          { w: 2, l: 56, t: 93, d: 9, dl: 3.1 },
-          { w: 1, l: 33, t: 56, d: 8, dl: 1.9 },
-          { w: 2, l: 79, t: 28, d: 11, dl: 4.5 },
-        ].map((p, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full"
-            style={{
-              width: `${p.w}px`,
-              height: `${p.w}px`,
-              background: isError
-                ? "rgba(239,68,68,0.12)"
-                : "rgba(29,185,84,0.15)",
-              left: `${p.l}%`,
-              top: `${p.t}%`,
-              animation: `authFloat ${p.d}s ease-in-out infinite`,
-              animationDelay: `${p.dl}s`,
-            }}
-          />
-        ))}
-        {/* Subtle grid */}
-        <div
-          className="absolute inset-0 opacity-[0.015]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: "80px 80px",
-          }}
-        />
-      </div>
-
       {/* Main card */}
       <div
-        className="relative z-10 max-w-[440px] w-full mx-4 sm:mx-6 my-4"
-        style={{ animation: "cardEntry 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards" }}
+        className="relative z-10 max-w-[440px] w-full"
+        style={{ animation: "cardEntry 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards" }}
       >
         <div
-          className="rounded-[24px] sm:rounded-[28px] px-6 py-8 sm:p-10 text-center relative overflow-hidden"
+          className="rounded-[24px] px-6 py-8 sm:p-10 text-center bg-[#111419]"
           style={{
-            background: "linear-gradient(165deg, rgba(22,22,22,0.95) 0%, rgba(8,8,8,0.98) 100%)",
             border: isError
-              ? "1px solid rgba(239,68,68,0.1)"
-              : "1px solid rgba(29,185,84,0.1)",
-            boxShadow: `0 40px 120px rgba(0,0,0,0.6), 0 0 80px ${isError ? "rgba(239,68,68,0.03)" : "rgba(29,185,84,0.03)"}`,
-            animation: isError ? undefined : "borderGlow 4s ease-in-out infinite",
+              ? "1px solid rgba(229, 62, 62, 0.35)"
+              : "1px solid rgba(255, 255, 255, 0.1)",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.3)",
           }}
         >
-          {/* Top highlight line */}
-          <div
-            className="absolute top-0 left-[10%] right-[10%] h-px"
-            style={{
-              background: isError
-                ? "linear-gradient(90deg, transparent, rgba(239,68,68,0.15), transparent)"
-                : "linear-gradient(90deg, transparent, rgba(29,185,84,0.2), transparent)",
-            }}
-          />
-
-          {/* ─── LOADING STATE ─── */}
+          {/* LOADING STATE */}
           {status === "loading" && (
             <div className="space-y-6 py-4">
               <div className="flex justify-center">
                 <div
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-[3px] border-white/[0.06] border-t-[#1db954]"
-                  style={{ animation: "spinnerRotate 0.8s linear infinite" }}
+                  className="w-14 h-14 rounded-full border-[3px] border-white/10 border-t-[#1ed765]"
+                  style={{ animation: "spinnerRotate 0.75s linear infinite" }}
                 />
               </div>
               <div className="space-y-2">
-                <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">Completing Sign In...</h1>
-                <p className="text-[13px] sm:text-sm text-white/25">Please wait while we verify your account</p>
+                <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                  Completing Sign In...
+                </h1>
+                <p className="text-sm text-white/50">
+                  Please wait while we connect your account to iPartyUp.
+                </p>
               </div>
             </div>
           )}
 
-          {/* ─── SUCCESS STATE ─── */}
+          {/* SUCCESS STATE */}
           {status === "success" && (
             <div className="space-y-7">
-              {/* Logo */}
+              {/* Brand header */}
               <div
-                className="flex items-center justify-center gap-3"
-                style={{ animation: "fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both" }}
+                className="flex items-center justify-center gap-2.5"
+                style={{ animation: "fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both" }}
               >
-                  <Image src="/favicon.webp" alt="iPartyUp" width={40} height={40} className="rounded-xl" draggable={false} />
-                  <span
-                    className="text-white text-xl font-semibold tracking-[0.04em] opacity-90"
-                    style={{ fontFamily: "'Brolink', sans-serif" }}
-                  >
-                    iParty<span style={{ color: "#1ed765" }}>Up</span>
-                  </span>
+                <Image
+                  src="/favicon.webp"
+                  alt="iPartyUp"
+                  width={36}
+                  height={36}
+                  className="rounded-lg"
+                  draggable={false}
+                />
+                <span
+                  className="text-white text-xl font-semibold tracking-[0.04em]"
+                  style={{ fontFamily: "'Brolink', sans-serif" }}
+                >
+                  iParty<span className="text-[#1ed765]">Up</span>
+                </span>
               </div>
 
-              {/* Lottie tick */}
-              <div
-                className="flex justify-center"
-                style={{ animation: "fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both" }}
-              >
+              {/* Crisp animated SVG checkmark (zero Lottie CJS/ESM module crash risk) */}
+              <div className="flex justify-center">
                 <div
-                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center relative"
-                  style={{
-                    background: "linear-gradient(145deg, rgba(29,185,84,0.08) 0%, rgba(29,185,84,0.02) 100%)",
-                  }}
+                  className="w-20 h-20 rounded-full bg-[#1ed765] flex items-center justify-center"
+                  style={{ animation: "tickPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both" }}
                 >
-                  <div
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      border: "1.5px solid rgba(29,185,84,0.15)",
-                      animation: "pulseRing 3s ease-in-out infinite",
-                    }}
-                  />
-                  {tickData && (
-                    <Lottie
-                      lottieRef={lottieRef}
-                      animationData={tickData}
-                      loop={false}
-                      autoplay={true}
-                      style={{ width: 72, height: 72 }}
+                  <svg
+                    width="38"
+                    height="38"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#000000"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline
+                      points="20 6 9 17 4 12"
+                      style={{
+                        strokeDasharray: 36,
+                        strokeDashoffset: 36,
+                        animation: "tickDraw 0.4s ease-out 0.25s forwards",
+                      }}
                     />
-                  )}
+                  </svg>
                 </div>
               </div>
 
-              {/* Text */}
+              {/* Copy */}
               <div
                 className="space-y-2.5"
-                style={{ animation: "fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both" }}
+                style={{ animation: "fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both" }}
               >
-                <h1 className="text-[22px] sm:text-[26px] font-extrabold text-white tracking-tight leading-snug">
+                <h1 className="text-2xl sm:text-[26px] font-extrabold text-white tracking-tight leading-snug">
                   You&apos;re all set!
                 </h1>
-                <p className="text-[13px] sm:text-sm text-white/30 leading-relaxed max-w-[280px] mx-auto">
-                  Your Google account has been successfully connected to iPartyUp. Head back to the app to start your experience.
+                <p className="text-sm text-white/60 leading-relaxed max-w-[300px] mx-auto">
+                  Your Google account is connected to iPartyUp. You can return to the desktop app now and close this tab.
                 </p>
               </div>
 
-              {/* Open App button */}
+              {/* Primary CTA button (#1ed765 with #000000 black text & icon, no token in href) */}
               <div
-                className="space-y-4"
-                style={{ animation: "fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both" }}
+                className="space-y-3"
+                style={{ animation: "fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both" }}
               >
-                <a
-                  href={deepLinkUrl}
-                  className="block w-full py-3.5 sm:py-4 rounded-2xl font-bold text-[14px] sm:text-[15px] text-black transition-all duration-300 hover:translate-y-[-2px] hover:shadow-[0_12px_40px_rgba(29,185,84,0.35)] active:scale-[0.97] relative overflow-hidden no-underline"
-                  style={{
-                    background: "linear-gradient(145deg, #22c55e 0%, #1db954 50%, #16a34a 100%)",
-                    boxShadow: "0 8px 32px rgba(29,185,84,0.25), 0 0 0 1px rgba(29,185,84,0.1)",
-                  }}
+                <button
+                  type="button"
+                  onClick={handleOpenApp}
+                  className="w-full py-3.5 sm:py-4 rounded-xl font-bold text-[15px] bg-[#1ed765] text-black border border-[#1ed765]/50 transition-transform duration-150 hover:opacity-95 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <div
-                    className="absolute inset-0 opacity-20"
-                    style={{
-                      background: "linear-gradient(90deg, transparent 30%, rgba(255,255,255,0.5), transparent 70%)",
-                      backgroundSize: "200% 100%",
-                      animation: "shimmerBtn 3.5s ease-in-out infinite",
-                    }}
-                  />
-                  <span className="relative z-10 flex items-center justify-center gap-2.5">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14" />
-                      <path d="m12 5 7 7-7 7" />
-                    </svg>
-                    Open iPartyUp
-                  </span>
-                </a>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#000000"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                  Open iPartyUp
+                </button>
 
-                <p className="text-[10px] sm:text-[11px] text-white/15 leading-relaxed">
-                  If the app didn&apos;t open, you can close this tab and check your app directly.
+                <p className="text-xs text-white/40 leading-relaxed">
+                  {reopenNotice
+                    ? "Opening iPartyUp. If it is already signed in, you can safely close this tab."
+                    : "If the app already opened in the background, you can close this browser tab."}
                 </p>
               </div>
 
-              {/* Footer divider */}
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-px bg-white/[0.04]" />
-                <div className="flex items-center gap-1.5">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                  <span className="text-[10px] text-white/10 tracking-wide font-medium">
-                    Protected by Google
-                  </span>
-                </div>
-                <div className="flex-1 h-px bg-white/[0.04]" />
+              {/* Footer */}
+              <div className="flex items-center gap-3 pt-1">
+                <div className="flex-1 h-px bg-white/10" />
+                <span className="text-[11px] text-white/40 font-medium">
+                  Secured by Google &amp; iPartyUp
+                </span>
+                <div className="flex-1 h-px bg-white/10" />
               </div>
             </div>
           )}
 
-          {/* ─── ERROR STATE ─── */}
+          {/* ERROR STATE */}
           {status === "error" && (
-            <div className="space-y-7">
-              {/* Logo */}
-              <div
-                className="flex items-center justify-center gap-3"
-                style={{ animation: "fadeUp 0.6s ease 0.1s both" }}
-              >
-                  <Image src="/favicon.webp" alt="iPartyUp" width={40} height={40} className="rounded-xl" draggable={false} />
-                  <span
-                    className="text-white text-xl font-semibold tracking-[0.04em] opacity-70"
-                    style={{ fontFamily: "'Brolink', sans-serif" }}
-                  >
-                    iParty<span style={{ color: "#1ed765" }}>Up</span>
-                  </span>
+            <div className="space-y-6">
+              <div className="flex items-center justify-center gap-2.5">
+                <Image
+                  src="/favicon.webp"
+                  alt="iPartyUp"
+                  width={36}
+                  height={36}
+                  className="rounded-lg"
+                  draggable={false}
+                />
+                <span
+                  className="text-white text-xl font-semibold tracking-[0.04em]"
+                  style={{ fontFamily: "'Brolink', sans-serif" }}
+                >
+                  iParty<span className="text-[#1ed765]">Up</span>
+                </span>
               </div>
 
-              {/* 3D image placeholder */}
-              <div
-                className="flex justify-center"
-                style={{ animation: "fadeUp 0.6s ease 0.25s both" }}
-              >
-                <div
-                  className="w-24 h-24 rounded-full flex items-center justify-center"
-                  style={{
-                    background: "linear-gradient(145deg, rgba(239,68,68,0.08) 0%, rgba(239,68,68,0.02) 100%)",
-                    border: "1.5px solid rgba(239,68,68,0.12)",
-                  }}
-                >
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <div className="flex justify-center">
+                <div className="w-16 h-16 rounded-full bg-[#e53e3e] flex items-center justify-center">
+                  <svg
+                    width="30"
+                    height="30"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" y1="8" x2="12" y2="12" />
                     <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -380,49 +332,25 @@ export default function AuthCallbackPage() {
                 </div>
               </div>
 
-              {/* Text */}
-              <div className="space-y-2.5" style={{ animation: "fadeUp 0.6s ease 0.4s both" }}>
-                <h1 className="text-[22px] sm:text-2xl font-extrabold text-white tracking-tight">Sign In Failed</h1>
-                <p className="text-[13px] sm:text-sm text-white/30 leading-relaxed max-w-[280px] mx-auto">
-                  Something went wrong during authentication. Please close this tab and try again from the app.
+              <div className="space-y-2">
+                <h1 className="text-2xl font-extrabold text-white tracking-tight">
+                  Sign In Failed
+                </h1>
+                <p className="text-sm text-white/60 leading-relaxed max-w-[300px] mx-auto">
+                  {errorReason || "Something went wrong during sign-in. Please close this tab and try again from the app."}
                 </p>
-                {debugInfo && (
-                  <p className="text-[10px] sm:text-[11px] text-white/20 leading-relaxed max-w-[320px] mx-auto break-words font-mono">
-                    {debugInfo}
-                  </p>
-                )}
               </div>
 
-              {/* CTA */}
               <button
+                type="button"
                 onClick={() => window.close()}
-                className="w-full py-3.5 sm:py-4 rounded-2xl font-semibold text-[14px] text-white/50 transition-all duration-200 hover:text-white/70"
-                style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  animation: "fadeUp 0.6s ease 0.55s both",
-                }}
+                className="w-full py-3.5 rounded-xl font-semibold text-sm bg-white/[0.07] text-white/80 border border-white/10 hover:bg-[#1ed765] hover:text-black transition-colors cursor-pointer"
               >
                 Close This Tab
               </button>
             </div>
           )}
         </div>
-
-        {/* Footer — error state */}
-        {isError && (
-          <div
-            className="flex items-center justify-center gap-2 mt-6"
-            style={{ animation: "fadeUp 0.6s ease 0.7s both" }}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-            <span className="text-[10px] text-white/10 tracking-wide font-medium">
-              Secured by iPartyUp
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );

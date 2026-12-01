@@ -45,10 +45,25 @@ const nextConfig = {
       },
     ]
 
+    const authHeaders = [
+      {
+        key: 'X-Robots-Tag',
+        value: 'noindex, nofollow',
+      },
+      {
+        key: 'Referrer-Policy',
+        value: 'no-referrer',
+      },
+      {
+        key: 'Cache-Control',
+        value: 'no-store, no-cache, must-revalidate, private',
+      },
+    ]
+
     return [
       {
         source: '/auth/:path*',
-        headers: noindexHeader,
+        headers: authHeaders,
       },
       {
         source: '/patreon/:path*',
