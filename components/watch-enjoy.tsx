@@ -36,12 +36,16 @@ export function WatchEnjoy({ variant = "dark" }: { variant?: "dark" | "green" })
             <div className="relative w-[225px] h-[460px] sm:w-[265px] sm:h-[540px]">
               <div className="absolute inset-[9px] sm:inset-[10px] rounded-[1.85rem] sm:rounded-[2rem] overflow-hidden bg-neutral-900">
                 <video
-                  src="/app-video.mp4"
+                  src="/app-video.mp4?v=2"
                   className="absolute top-1/2 left-1/2 w-[105%] h-[105%] -translate-x-1/2 -translate-y-1/2 object-cover border-0 pointer-events-none"
                   autoPlay
                   loop
                   muted
                   playsInline
+                  controlsList="nodownload noplaybackrate"
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  onContextMenu={(e) => e.preventDefault()}
                   preload="metadata"
                 />
               </div>

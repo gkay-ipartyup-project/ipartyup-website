@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUp, ArrowUpRight, Globe, Send } from "lucide-react"
+import { Logo } from './logo'
 import { useLanguage } from '@/lib/language-context'
 import { TELEGRAM_COMMUNITY_URL, TELEGRAM_LIBRARY_URL, GOOGLE_PLAY_URL } from '@/lib/constants'
 import { policies, supportEmail } from '@/lib/storefront'
@@ -11,7 +12,7 @@ function socialLabel(platform: string) {
   switch (platform.toLowerCase().trim()) {
     case "twitter":
     case "x":
-      return "X"
+      return "Twitter"
     case "instagram":
       return "Instagram"
     case "youtube":
@@ -98,7 +99,7 @@ export function Footer() {
   },[])
   return <footer className="end"><div className="wrap">
     <div className="end-grid">
-      <div className="signature"><img src="/studio/app.webp" alt="" width="62" height="62" loading="lazy"/>
+      <div className="signature"><Link href="/" aria-label={ar?"الصفحة الرئيسية":"iPartyUp home"} className="footer-brand-link"><Logo className="footer-brand"/></Link>
         <h3>{ar?"شاهدوا معاً،":"Watch together,"}<br/>{ar?"مهما بَعُدت المسافات.":"even when apart."}</h3>
         <a className="join" href={TELEGRAM_COMMUNITY_URL} target="_blank" rel="noopener noreferrer"><Send size={17} aria-hidden="true"/>{ar?"انضم إلى مجتمع تيليجرام":"Join Telegram Community"} <ArrowUpRight size={16} aria-hidden="true"/></a>
         {socials.length > 0 && (
@@ -133,6 +134,6 @@ export function Footer() {
     </div>
     <div className="signoff"><span dir="ltr" aria-label="iPartyUp">iParty<b>Up</b></span><button type="button" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} title={ar?"للأعلى":"Back to top"} aria-label={ar?"للأعلى":"Back to top"}><ArrowUp/></button></div>
     <div className="credit"><span>© {new Date().getFullYear()} iPartyUp · {ar?"تطوير Gkay (مطوّر مستقل)":"Built & operated by Gkay"}</span>
-    <span>{ar?"بيانات العناوين من":"Metadata by"} <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> &amp; <a href="https://www.thetvdb.com/" target="_blank" rel="noopener noreferrer">TheTVDB</a>. {ar?"هذا المنتج غير معتمد من TMDB.":"This product uses the TMDB API but is not endorsed or certified by TMDB."}</span></div>
+    <span>{ar?"بيانات العناوين من":"Metadata by"} <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> &amp; <a href="https://www.thetvdb.com/" target="_blank" rel="noopener noreferrer">TheTVDB</a>.</span></div>
   </div></footer>
 }

@@ -6,6 +6,7 @@ import './pages.css'
 import './responsive.css'
 import './cinema.css'
 import SiteSettingsWrapper from '@/components/SiteSettingsWrapper'
+import { AssetGuard } from '@/components/asset-guard'
 import { LanguageProvider } from '@/lib/language-context'
 
 import { DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo'
@@ -135,7 +136,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning>
         <LanguageProvider>
-
+          <AssetGuard />
           <SiteSettingsWrapper>
             {children}
             {process.env.NODE_ENV === 'production' && <Analytics />}

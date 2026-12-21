@@ -35,7 +35,7 @@ export function Tour(){
   return <>
     <button type="button" className="action bordered" onClick={()=>{dialog.current?.showModal();void clip.current?.play().catch(()=>{})}}><CirclePlay size={21}/>{ar?"شاهد الجولة":"Watch demo"}</button>
     <dialog className="demo" {...({closedby:"any"} as Record<string,string>)} aria-label={ar?"جولة في التطبيق":"Mobile app tour"} ref={dialog} onClose={()=>clip.current?.pause()}>
-      <video width="324" height="720" playsInline muted ref={clip} controls preload="none" src="/app-video.mp4" poster="/screen/demo.webp"/>
+      <video width="540" height="1200" playsInline muted ref={clip} controls controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback onContextMenu={(e)=>e.preventDefault()} preload="none" src="/app-video.mp4?v=2" poster="/screen/demo.webp?v=2"/>
       <button type="button" aria-label={ar?"إغلاق":"Close"} onClick={()=>dialog.current?.close()}><X/></button>
     </dialog>
   </>

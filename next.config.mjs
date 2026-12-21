@@ -63,7 +63,35 @@ const nextConfig = {
       },
     ]
 
+    const protectedAssetHeaders = [
+      {
+        key: 'Cross-Origin-Resource-Policy',
+        value: 'same-origin',
+      },
+      {
+        key: 'X-Robots-Tag',
+        value: 'noimageindex, nofollow',
+      },
+      {
+        key: 'Content-Disposition',
+        value: 'inline',
+      },
+      {
+        key: 'X-Content-Type-Options',
+        value: 'nosniff',
+      },
+    ]
+
     return [
+      { source: '/studio/:path*', headers: protectedAssetHeaders },
+      { source: '/screen/:path*', headers: protectedAssetHeaders },
+      { source: '/cinema/:path*', headers: protectedAssetHeaders },
+      { source: '/models/:path*', headers: protectedAssetHeaders },
+      { source: '/app-video.mp4', headers: protectedAssetHeaders },
+      { source: '/laptop-and-mobile.webp', headers: protectedAssetHeaders },
+      { source: '/hero-cards.webp', headers: protectedAssetHeaders },
+      { source: '/app-dashboard.webp', headers: protectedAssetHeaders },
+      { source: '/smartphone-bezel.webp', headers: protectedAssetHeaders },
       {
         source: '/order/:path*', headers: authHeaders,
       },

@@ -1,0 +1,6 @@
+Model: Apple iPhone 15 Pro Max Black (public/models/iphone.glb)
+Author: polyman (https://sketchfab.com/Polyman_3D)
+Source: https://sketchfab.com/3d-models/apple-iphone-15-pro-max-black-df17520841214c1792fb8a44c6783ee7
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+Changes: Screen mesh material replaced dynamically at runtime with iPartyUp app preview video texture in Three.js.

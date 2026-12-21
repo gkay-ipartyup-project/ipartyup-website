@@ -8,7 +8,7 @@ export const frames = [
   ["aurora_ice_fox","Ice fox","الثعلب الثلجي"],["sakura","Sakura","الساكورا"],["cat_ear_headset","Headset","سماعات"],["black_hole","Black hole","الثقب الأسود"],["confetti_mint","Confetti","القصاصات"],["aurora","Aurora","الشفق"]
 ]
 export function Portrait({person="pink",frame}:{person?:string;frame:string}){
-  return <span className="portrait" aria-hidden="true"><img src={"/studio/"+person+".webp"} width="146" height="146" alt=""/><img className="decor" src={"/studio/"+frame+".webp"} width="160" height="160" alt=""/></span>
+  return <span className="portrait" data-protected-asset="true" aria-hidden="true"><img src={"/studio/"+person+".webp"} width="146" height="146" alt="" draggable={false}/><img className="decor" src={"/studio/"+frame+".webp"} width="160" height="160" alt="" draggable={false}/></span>
 }
 const shots=[
   ["rooftop","/cinema/rooftop-1250.webp","After sunset","بعد الغروب"],

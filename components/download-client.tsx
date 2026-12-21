@@ -39,7 +39,7 @@ export function DownloadClient({initialData}:{initialData:LatestDownloads|null})
   ]
   return <Frame><section className="wrap get-app">
     <div><p className="eyebrow">{ar?"التنزيلات":"Downloads"}</p>
-    <h1>{ar?<>حمّل <em>iPartyUp.</em></>:<>Get <em>iPartyUp.</em></>}</h1>
+    <h1>{ar?<>حمّل <span dir="ltr" className="brand-word">iParty<b>Up</b></span></>:<>Get<br/><span dir="ltr" className="brand-word">iParty<b>Up</b></span></>}</h1>
     <p className="lede">{ar?"استخدم الحساب نفسه على الكمبيوتر والهاتف.":"Use the same account on your phone and desktop."}</p>
     <div className="on">{list.slice(0,3).map(({id,name,logo})=><a key={id} href={"#"+id}><img width="21" height="21" alt="" src={"/"+logo+".webp"}/>{name}</a>)}</div></div>
     <img src="/laptop-and-mobile.webp" width="620" height="356" alt={ar?"التطبيق على الهاتف والكمبيوتر":"iPartyUp on desktop and phone"}/>

@@ -39,7 +39,8 @@
  .end-grid{grid-template-columns:1fr 1fr;gap:28px 14px;padding-top:44px}
  .end-grid>div{gap:0}
  .end-grid .signature{grid-column:1/-1}
- .signature img{width:48px}
+ .signature .footer-brand{font-size:1.35rem;gap:9px}
+ .signature .footer-brand img{width:32px}
  .signature h3{font-size:1.55rem;margin:14px 0}
  .end-grid>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
  .end-grid>div:last-child h3{grid-column:1/-1}

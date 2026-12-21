@@ -51,11 +51,11 @@ export function PricingClient(){
         <p aria-live="polite">{count<=3?(ar?"الغرفة المجانية تناسبكم.":"Your group fits in Free."):(ar?"تحتاجون غرفة Premium.":"Choose a Premium room.")}</p>
       </section>
       <div className="plans" data-tier={count<=3?"free":"plus"}>
-        <article className="card"><img className="price-art" width="122" height="122" src="/studio/box.webp" alt=""/><h2>{ar?'مجاني':'Free'}</h2>
+        <article className="card"><h2>{ar?'مجاني':'Free'}</h2>
           <p className="cost"><bdi className="amount">US$0</bdi>{ar?'دائمًا':'forever'}</p>
           <Includes items={free}/><DownloadLink/>
         </article>
-        <article className="card paid"><img className="price-art" width="122" height="122" src="/studio/package.webp" alt=""/><h2>Premium Supporter</h2>
+        <article className="card paid"><h2>Premium Supporter</h2>
           <p className="cost"><bdi className="amount">{price}</bdi>{ar?'لشهر واحد (٣٠ يومًا)':'per month (30 days)'}</p>
           <Includes items={premium}/>
           <Link className="action green" href="/checkout">{ar?'الدفع عبر Safepay (بطاقة شهر واحد)':'Pay with Safepay (1-Month Pass)'} <ArrowRight className="arrow" size={18}/></Link>
