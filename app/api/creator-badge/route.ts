@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import sharp, { type OverlayOptions } from "sharp"
+import type { OverlayOptions } from "sharp"
 import { SUPABASE_PUBLIC_URL } from "@/lib/constants"
 
 export const runtime = "nodejs"
@@ -243,70 +243,103 @@ async function compositeFlattenedCreatorBadge(
   avatarRaw: Buffer,
   frameRaw: Buffer | null,
   layout: FrameLayout
-): Promise<Buffer> {
-  // Force strictly static first frame (pages: 1, animated: false) so animated avatars/frames are NEVER served
-  const maskSvg = buildAvatarMaskSvg(AVATAR_SIZE, layout.shape)
-  const avatarBase = await sharp(avatarRaw, { animated: false, pages: 1 })
-    .resize(AVATAR_SIZE, AVATAR_SIZE, { fit: "cover", position: "attention" })
-    .ensureAlpha()
-    .composite([{ input: maskSvg, blend: "dest-in" }])
-    .png()
-    .toBuffer()
+): Promise<{ body: Buffer; contentType: string }> {
+  try {
+    const sharpMod = await import("sharp")
+    const sharp = sharpMod.default
 
-  const avatarOffset = Math.round((CANVAS_SIZE - AVATAR_SIZE) / 2)
-  const layers: OverlayOptions[] = [
-    { input: avatarBase, left: avatarOffset, top: avatarOffset },
-  ]
-
-  if (layout.strokeEnabled && layout.strokeWidth > 0) {
-    const strokeSvg = buildStrokeRingSvg(
-      AVATAR_SIZE,
-      layout.shape,
-      layout.strokeWidth,
-      layout.strokeColor
-    )
-    layers.push({ input: strokeSvg, left: avatarOffset, top: avatarOffset })
-  }
-
-  if (frameRaw) {
-    const rawFrameDim = Math.round(AVATAR_SIZE * layout.scale)
-    const frameDim = Math.max(24, Math.min(CANVAS_SIZE, rawFrameDim))
-    const frameLayer = await sharp(frameRaw, { animated: false, pages: 1 })
-      .resize(frameDim, frameDim, {
-        fit: "contain",
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
+    // Force strictly static first frame (pages: 1, animated: false) so animated avatars/frames are NEVER served
+    const maskSvg = buildAvatarMaskSvg(AVATAR_SIZE, layout.shape)
+    const avatarBase = await sharp(avatarRaw, { animated: false, pages: 1 })
+      .resize(AVATAR_SIZE, AVATAR_SIZE, { fit: "cover", position: "attention" })
       .ensureAlpha()
+      .composite([{ input: maskSvg, blend: "dest-in" }])
       .png()
       .toBuffer()
 
-    const dx = Math.round((layout.offsetX / 100) * AVATAR_SIZE)
-    const dy = Math.round((layout.offsetY / 100) * AVATAR_SIZE)
-    const left = Math.round((CANVAS_SIZE - frameDim) / 2 + dx)
-    const top = Math.round((CANVAS_SIZE - frameDim) / 2 + dy)
+    const avatarOffset = Math.round((CANVAS_SIZE - AVATAR_SIZE) / 2)
+    const layers: OverlayOptions[] = [
+      { input: avatarBase, left: avatarOffset, top: avatarOffset },
+    ]
 
-    layers.push({ input: frameLayer, left, top })
-  } else {
-    // Crisp iPartyUp green creator ring if Gkay unequipped all frames
-    const creatorRing = buildStrokeRingSvg(AVATAR_SIZE + 8, layout.shape, 3, "#1ed765")
-    layers.push({
-      input: creatorRing,
-      left: avatarOffset - 4,
-      top: avatarOffset - 4,
+    if (layout.strokeEnabled && layout.strokeWidth > 0) {
+      const strokeSvg = buildStrokeRingSvg(
+        AVATAR_SIZE,
+        layout.shape,
+        layout.strokeWidth,
+        layout.strokeColor
+      )
+      layers.push({ input: strokeSvg, left: avatarOffset, top: avatarOffset })
+    }
+
+    if (frameRaw) {
+      const rawFrameDim = Math.round(AVATAR_SIZE * layout.scale)
+      const frameDim = Math.max(24, Math.min(CANVAS_SIZE, rawFrameDim))
+      const frameLayer = await sharp(frameRaw, { animated: false, pages: 1 })
+        .resize(frameDim, frameDim, {
+          fit: "contain",
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        })
+        .ensureAlpha()
+        .png()
+        .toBuffer()
+
+      const dx = Math.round((layout.offsetX / 100) * AVATAR_SIZE)
+      const dy = Math.round((layout.offsetY / 100) * AVATAR_SIZE)
+      const left = Math.round((CANVAS_SIZE - frameDim) / 2 + dx)
+      const top = Math.round((CANVAS_SIZE - frameDim) / 2 + dy)
+
+      layers.push({ input: frameLayer, left, top })
+    } else {
+      // Crisp iPartyUp green creator ring if Gkay unequipped all frames
+      const creatorRing = buildStrokeRingSvg(AVATAR_SIZE + 8, layout.shape, 3, "#1ed765")
+      layers.push({
+        input: creatorRing,
+        left: avatarOffset - 4,
+        top: avatarOffset - 4,
+      })
+    }
+
+    const webp = await sharp({
+      create: {
+        width: CANVAS_SIZE,
+        height: CANVAS_SIZE,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
     })
-  }
+      .composite(layers)
+      .webp({ quality: 90, effort: 4 })
+      .toBuffer()
 
-  return sharp({
-    create: {
-      width: CANVAS_SIZE,
-      height: CANVAS_SIZE,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    },
-  })
-    .composite(layers)
-    .webp({ quality: 90, effort: 4 })
-    .toBuffer()
+    return { body: webp, contentType: "image/webp" }
+  } catch {
+    // Pure zero-native-binary static fallback (never returns 500, zero external URLs)
+    const mimeOf = (buf: Buffer) => {
+      if (buf[0] === 0x89 && buf[1] === 0x50) return "image/png"
+      if (buf[0] === 0xff && buf[1] === 0xd8) return "image/jpeg"
+      if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46) return "image/webp"
+      return "image/png"
+    }
+    const avatarOff = Math.round((CANVAS_SIZE - AVATAR_SIZE) / 2)
+    const cx = CANVAS_SIZE / 2
+    const r = AVATAR_SIZE / 2
+    const clip =
+      layout.shape === "square"
+        ? `<rect x="${avatarOff}" y="${avatarOff}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" rx="${Math.round(AVATAR_SIZE * 0.22)}"/>`
+        : `<circle cx="${cx}" cy="${cx}" r="${r}"/>`
+    const avatarUri = `data:${mimeOf(avatarRaw)};base64,${avatarRaw.toString("base64")}`
+    let overlay = `<circle cx="${cx}" cy="${cx}" r="${r + 2}" fill="none" stroke="#1ed765" stroke-width="3"/>`
+    if (frameRaw) {
+      const dim = Math.max(24, Math.min(CANVAS_SIZE, Math.round(AVATAR_SIZE * layout.scale)))
+      const left = Math.round((CANVAS_SIZE - dim) / 2 + (layout.offsetX / 100) * AVATAR_SIZE)
+      const top = Math.round((CANVAS_SIZE - dim) / 2 + (layout.offsetY / 100) * AVATAR_SIZE)
+      const frameUri = `data:${mimeOf(frameRaw)};base64,${frameRaw.toString("base64")}`
+      overlay = `<image href="${frameUri}" x="${left}" y="${top}" width="${dim}" height="${dim}" preserveAspectRatio="xMidYMid meet"/>`
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS_SIZE}" height="${CANVAS_SIZE}" viewBox="0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}"><defs><clipPath id="c">${clip}</clipPath></defs><image href="${avatarUri}" x="${avatarOff}" y="${avatarOff}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/>${overlay}</svg>`
+    return { body: Buffer.from(svg, "utf8"), contentType: "image/svg+xml" }
+  }
 }
 
 export async function GET(request: NextRequest) {
@@ -355,13 +388,13 @@ export async function GET(request: NextRequest) {
       avatarBuffer = await readLocalAsset("screen/gkay-avatar.webp")
     }
 
-    const flattenedWebp = await compositeFlattenedCreatorBadge(avatarBuffer, frameBuffer, layout)
+    const rendered = await compositeFlattenedCreatorBadge(avatarBuffer, frameBuffer, layout)
 
-    return new NextResponse(new Uint8Array(flattenedWebp), {
+    return new NextResponse(new Uint8Array(rendered.body), {
       status: 200,
       headers: {
-        "Content-Type": "image/webp",
-        "Cache-Control": "public, max-age=120, s-maxage=300, stale-while-revalidate=600",
+        "Content-Type": rendered.contentType,
+        "Cache-Control": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
         "Cross-Origin-Resource-Policy": "same-origin",
         "X-Robots-Tag": "noimageindex, nofollow",
         "Content-Disposition": "inline",

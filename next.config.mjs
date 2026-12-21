@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
+  serverExternalPackages: ['sharp'],
+  outputFileTracingIncludes: {
+    '/api/creator-badge': ['./public/screen/gkay-avatar.webp'],
+  },
   images: {
     unoptimized: true,
   },
