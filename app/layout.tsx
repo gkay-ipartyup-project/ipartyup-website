@@ -1,39 +1,20 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans, Poppins, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import './globals.css'
+import './site.css'
+import './pages.css'
+import './responsive.css'
+import './cinema.css'
 import SiteSettingsWrapper from '@/components/SiteSettingsWrapper'
-import { SmoothScroll } from '@/components/smooth-scroll'
 import { LanguageProvider } from '@/lib/language-context'
 
 import { DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo'
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: '--font-jakarta',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-})
-
-const poppins = Poppins({
-  variable: '--font-poppins',
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
-  display: 'swap',
-})
-
-const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
-  variable: '--font-arabic',
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-})
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'iPartyUp - Watch Together in Perfect Sync',
+  title: 'iPartyUp - Watch Together in Sync',
   description:
-    'iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in frame-perfect sync with friends and family.',
+    'iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in sync with friends and family.',
   robots: {
     index: true,
     follow: true,
@@ -50,16 +31,16 @@ export const metadata: Metadata = {
     siteName: 'iPartyUp',
     locale: 'en_US',
     url: SITE_URL,
-    title: 'iPartyUp - Watch Together in Perfect Sync',
+    title: 'iPartyUp - Watch Together in Sync',
     description:
-      'iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in frame-perfect sync with friends and family.',
+      'iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in sync with friends and family.',
     images: [{ ...DEFAULT_OG_IMAGE }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'iPartyUp - Watch Together in Perfect Sync',
+    title: 'iPartyUp - Watch Together in Sync',
     description:
-      'iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in frame-perfect sync with friends and family.',
+      'iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in sync with friends and family.',
     images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
@@ -83,7 +64,7 @@ export default function RootLayout({
     "name": "iPartyUp",
     "url": "https://ipartyup.party",
     "description":
-      "iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in frame-perfect sync with friends and family.",
+      "iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in sync with friends and family.",
   }
 
   const sitelinksSchema = {
@@ -138,10 +119,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${poppins.variable} ${ibmPlexSansArabic.variable} bg-background`}
+      className="bg-background"
       suppressHydrationWarning
     >
       <head>
+        <link rel="preload" as="font" href="/fonts/jakarta-latin.woff2" type="font/woff2" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
@@ -153,7 +135,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning>
         <LanguageProvider>
-          <SmoothScroll />
+
           <SiteSettingsWrapper>
             {children}
             {process.env.NODE_ENV === 'production' && <Analytics />}

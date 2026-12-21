@@ -1,204 +1,110 @@
 "use client"
-
-import { useState, useEffect } from "react"
-import Image from "next/image"
 import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
+import { ArrowRight, ArrowUpRight, CirclePlay, X, Crown, Check, ChevronRight, UsersRound, AudioLines, MessagesSquare } from "lucide-react"
 import { useLanguage } from "@/lib/language-context"
-import { GOOGLE_PLAY_URL, SUPABASE_PUBLIC_URL } from "@/lib/constants"
+import { DownloadLink } from "./frame"
+import { frames, Portrait, WatchRoom } from "./watch-room"
 
-interface PlatformDownload {
-  version: string
-  published_at: string | null
-  url: string
-  size: number | null
+function formatPillVersion(raw?: string | null): string {
+  const clean = (raw || "3.0.0").trim().replace(/^v/i, "")
+  const parts = clean.split(".")
+  if (parts.length === 3 && parts[2] === "0") return `${parts[0]}.${parts[1]}`
+  return clean || "3.0"
 }
 
-interface LatestDownloads {
-  latest_version: string | null
-  latest_published_at: string | null
-  windows: PlatformDownload | null
-  macos: PlatformDownload | null
-}
+export function Tour(){
+  const {isArabic:ar}=useLanguage()
+  const dialog=useRef<HTMLDialogElement>(null)
+  const clip=useRef<HTMLVideoElement>(null)
 
-async function getLatestDownloads(): Promise<LatestDownloads | null> {
-  try {
-    const res = await fetch(
-      `${SUPABASE_PUBLIC_URL.replace(/\/$/, "")}/functions/v1/website-download`,
-      { method: "GET" }
-    )
-    if (!res.ok) return null
-    return (await res.json()) as LatestDownloads
-  } catch {
-    return null
-  }
-}
-
-export function Hero() {
-  const [platform, setPlatform] = useState<"windows" | "mac" | "android" | "ios" | "unknown">("windows")
-  const [downloadUrls, setDownloadUrls] = useState<{ windows: string | null; macos: string | null }>({
-    windows: null,
-    macos: null,
-  })
-  const { t, isArabic } = useLanguage()
-
-  useEffect(() => {
-    const ua = navigator.userAgent.toLowerCase()
-    if (/ipad|iphone|ipod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream) {
-      setPlatform("ios")
-    } else if (/android/.test(ua)) {
-      setPlatform("android")
-    } else if (/macintosh|mac os x/.test(ua)) {
-      setPlatform("mac")
-    } else {
-      setPlatform("windows")
+  useEffect(()=>{
+    const el=dialog.current
+    if(!el)return
+    if(typeof HTMLDialogElement!=='undefined' && 'closedBy' in HTMLDialogElement.prototype)return
+    const onClick=(e:MouseEvent)=>{
+      if(e.target!==el)return
+      const rect=el.getBoundingClientRect()
+      const inside=rect.top<=e.clientY && e.clientY<=rect.top+rect.height && rect.left<=e.clientX && e.clientX<=rect.left+rect.width
+      if(!inside)el.close()
     }
+    el.addEventListener("click",onClick)
+    return ()=>el.removeEventListener("click",onClick)
+  },[])
 
-    getLatestDownloads().then((data) => {
-      if (data) {
-        setDownloadUrls({
-          windows: data.windows?.url ?? null,
-          macos: data.macos?.url ?? null,
-        })
-      }
-    })
-  }, [])
-
-  const primaryCtaClasses =
-    "inline-flex h-[54px] w-full sm:w-auto items-center justify-center gap-3 rounded-full border border-[#1ed765]/50 bg-[#1ed765] px-7 text-base font-bold text-black shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-colors duration-200 hover:bg-[#4de087]"
-
-  const renderDownloadButton = () => {
-    switch (platform) {
-      case "mac":
-        return (
-          <a href={downloadUrls.macos || "/download"} className={primaryCtaClasses}>
-            <Image
-              src="/apple-logo.webp"
-              alt="macOS logo"
-              width={20}
-              height={20}
-              className="h-5 w-5 object-contain brightness-0"
-              priority
-            />
-            <span>{t.hero.downloadFree}</span>
-          </a>
-        )
-      case "android":
-        return (
-          <a
-            href={GOOGLE_PLAY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            dir="ltr"
-            className={primaryCtaClasses}
-          >
-            <Image
-              src="/playstore.webp"
-              alt="Google Play logo"
-              width={24}
-              height={24}
-              className="h-6 w-6 object-contain brightness-0"
-              priority
-            />
-            <div className="flex flex-col items-start text-left leading-none">
-              <span className="text-[10px] uppercase tracking-wider font-bold text-black/75">
-                {t.hero.getItOn}
-              </span>
-              <span className="text-sm sm:text-base font-extrabold text-black mt-0.5">
-                {t.hero.playStore}
-              </span>
-            </div>
-          </a>
-        )
-      case "ios":
-        return (
-          <div className="inline-flex h-[54px] w-full sm:w-auto items-center justify-center gap-3 rounded-full border border-white/15 bg-white/[0.07] px-7 text-white/60 cursor-default">
-            <Image
-              src="/apple-logo.webp"
-              alt="Apple logo"
-              width={20}
-              height={20}
-              className="h-5 w-5 object-contain opacity-50 brightness-0 invert"
-            />
-            <div className="flex flex-col items-start text-start leading-none">
-              <span className="text-sm font-bold text-white/75">{t.hero.comingSoon}</span>
-              <span className="text-[10px] font-medium text-white/50 mt-0.5">{t.hero.forIphones}</span>
-            </div>
-          </div>
-        )
-      case "windows":
-      default:
-        return (
-          <a href={downloadUrls.windows || "/download"} className={primaryCtaClasses}>
-            <Image
-              src="/windows.webp"
-              alt="Windows logo"
-              width={20}
-              height={20}
-              className="h-5 w-5 object-contain brightness-0"
-              priority
-            />
-            <span>{t.hero.downloadFree}</span>
-          </a>
-        )
-    }
-  }
-
-  return (
-    <section className="relative overflow-hidden bg-stremio-dark">
-      {/* gradient backdrop */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_85%_-10%,#0a4f24_0%,#071f0f_38%,#0a0a0a_70%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(80%_90%_at_15%_110%,#0d3d1a_0%,transparent_55%)]" />
-      </div>
-
-      <div className="relative mx-auto max-w-[1320px] px-5 sm:px-6 pt-32 pb-24 sm:pt-40 sm:pb-32 md:pt-44 md:pb-[260px] lg:pt-[200px] lg:pb-[340px]">
-        {/* Floating hero cards (flipped horizontally in Arabic so 3D perspective fans cleanly toward RTL copy) */}
-        <div
-          className={`pointer-events-none absolute top-16 hidden w-[58%] md:block lg:w-[90%] lg:top-20 z-30 transition-all duration-300 ${
-            isArabic
-              ? "-left-12 lg:-left-120 [transform:scaleX(-1)]"
-              : "-right-12 lg:-right-120"
-          }`}
-        >
-          <img
-            src="/hero-cards.webp"
-            alt="iPartyUp movies, series, and anime posters"
-            width={1600}
-            height={724}
-            className="h-auto w-full"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-          />
+  return <>
+    <button type="button" className="action bordered" onClick={()=>{dialog.current?.showModal();void clip.current?.play().catch(()=>{})}}><CirclePlay size={21}/>{ar?"شاهد الجولة":"Watch demo"}</button>
+    <dialog className="demo" {...({closedby:"any"} as Record<string,string>)} aria-label={ar?"جولة في التطبيق":"Mobile app tour"} ref={dialog} onClose={()=>clip.current?.pause()}>
+      <video width="324" height="720" playsInline muted ref={clip} controls preload="none" src="/app-video.mp4" poster="/screen/demo.webp"/>
+      <button type="button" aria-label={ar?"إغلاق":"Close"} onClick={()=>dialog.current?.close()}><X/></button>
+    </dialog>
+  </>
+}
+export function Hero({latestVersion,latestHeadline}:{latestVersion?:string|null;latestHeadline?:string|null}){
+  const {isArabic:ar}=useLanguage()
+  const [choice,pick]=useState(0)
+  const [scene,change]=useState(0)
+  const pillVer=formatPillVersion(latestVersion)
+  const pillText=ar
+    ? (pillVer==="3.0" ? "اكتشف تخصيص الملفات الشخصية" : `اطلع على الجديد في v${pillVer}`)
+    : (pillVer==="3.0" ? "Meet the new profiles" : (latestHeadline?.trim() || `See what’s new in v${pillVer}`))
+  const scenes=[["/studio/backdrop.webp","Midnight","منتصف الليل"],["/cinema/rooftop-1250.webp","Sunset","الغروب"],["/screen/orbit-720.webp","Orbit","المدار"]]
+  const sources=[["iPartyUpMS",ar?"أفلام ومسلسلات":"Movies & TV"],["Anime",ar?"أنمي":"Anime"],["YT","YouTube"],["YTLive","YouTube Live"],["GDrive","Google Drive"]]
+  const features=ar?[
+    ["أنشئ غرفة","اختر فيلماً أو مسلسلاً أو أنمي أو رابط YouTube وشارك رمز الدعوة مع أصدقائك، مع خيار قفل الغرفة بكلمة مرور."],
+    ["تحدّثوا معاً","فعّل المحادثة الصوتية مع تحكم بمستوى صوت كل صديق، أو اكتب في دردشة الغرفة وأرسل تفاعلات فورية."],
+    ["شغّل للجميع","راقب حالة كل مشاهد من قائمة مستخدمي الغرفة، وأوقف التشغيل حتى يجهز الجميع، أو عيّن مضيفاً مشاركاً."]
+  ]:[
+    ["Start a private room","Pick a movie, series, anime or YouTube link and share a room code, with optional password protection."],
+    ["Bring the banter","Talk over built-in voice chat with per-friend volume sliders, or type in live room chat and send instant reactions."],
+    ["Press play for everyone","See who’s playing or buffering in Room Users, pause until everyone’s ready, or hand controls to a Co-Host."]
+  ]
+  return <>
+    <section className="premiere">
+      <div className="wrap">
+        <div className="opening">
+          <Link href="/updates" className="new"><span>{pillVer}</span>{pillText}<ChevronRight size={15} className="arrow"/></Link>
+          <h1>{ar?<>سهرتكم، <em>بنفس اللحظة.</em></>:<>Movie night, <em>in sync.</em></>}</h1>
+          <p className="lede">{ar?"شاهدوا معاً وتحدثوا بالصوت في غرفة واحدة، مهما بَعُدت المسافات.":"Watch movies, shows and anime with friends. One room, synced playback and voice chat built in."}</p>
+          <div className="actions"><DownloadLink/><Tour/></div>
         </div>
-
-        <div className="relative z-40 max-w-xl md:max-w-[56%] lg:max-w-2xl">
-          <h1
-            className={`text-balance text-[32px] text-white sm:text-4xl lg:text-5xl ${
-              isArabic ? "font-bold leading-[1.32]" : "font-extrabold leading-[1.18]"
-            }`}
-          >
-            {t.hero.titleLine1} <br className="hidden sm:inline" />
-            {t.hero.titleLine2}
-          </h1>
-          <p className="mt-4 text-base sm:text-lg lg:text-xl font-semibold text-stremio-green">
-            {t.hero.subtitle}
-          </p>
-          <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-white/80 max-w-xl">
-            {t.hero.description}
-          </p>
-
-          <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-4">
-            {renderDownloadButton()}
-            <Link
-              href="/download#platforms"
-              className="inline-flex h-[54px] w-full sm:w-auto items-center justify-center rounded-full border border-white/30 bg-white/[0.07] px-7 text-base font-semibold text-white transition-colors duration-200 hover:border-white hover:bg-white hover:text-stremio-dark"
-            >
-              {t.hero.supportedDevices}
-            </Link>
-          </div>
-        </div>
+        <WatchRoom frame={frames[choice][0]}/>
+        <p className="hint"><CirclePlay size={17}/>{ar?"جرّب التشغيل وراقب حالة أصدقائك في الغرفة.":"Try the preview. Press play and watch your friends’ status change."}</p>
       </div>
     </section>
-  )
+    <section className="wrap sources" aria-label={ar?"مصادر المشاهدة":"What you can watch"}>{sources.map(([icon,name])=><span key={icon}><img loading="lazy" src={"/studio/"+icon+".webp"} width="34" height="34" alt=""/>{name}</span>)}</section>
+    <section className="wrap block-space how">
+      <div><p className="eyebrow">{ar?"غرف المشاهدة":"Watch parties"}</p>
+        <h2>{ar?<>مَن سيقول <em>«ثلاثة، اثنان…»؟</em></>:<>Skip the <em>countdown.</em></>}</h2>
+        <div className="instructions">{features.map(([title,copy],i)=>{const Icon=[UsersRound,AudioLines,MessagesSquare][i];return <div key={i}><Icon/><div><h3>{title}</h3><p>{copy}</p></div></div>})}</div>
+      </div>
+      <div className="devices">
+        <img src="/laptop-and-mobile.webp" alt={ar?"تطبيق iPartyUp على شاشات مختلفة":"iPartyUp on desktop and mobile"} loading="lazy" width="1200" height="689"/>
+        <div className="on">{["Windows","macOS","Android"].map((os,i)=><Link key={os} href={"/download#"+os.toLowerCase()}><img src={"/"+["windows","apple-logo","android"][i]+".webp"} width="21" height="21" alt=""/>{os}</Link>)}</div>
+      </div>
+    </section>
+    <section id="studio" className="studio"><div className="wrap">
+      <div className="stylist"><p className="eyebrow">{ar?"تخصيص الملف الشخصي":"Profile studio"}</p>
+        <h2>{ar?<>بصمتك <em>في كل غرفة.</em></>:<>Make it <em>yours.</em></>}</h2>
+        <p>{ar?"جرّب إطاراً وخلفية. انظر كيف يظهر إطارك في غرفة المشاهدة أعلاه.":"Try a frame and backdrop. Your frame shows up in the room preview above, too."}</p>
+        <h3>{ar?"الإطار":"Avatar frame"}</h3>
+        <div className="picker">{frames.map(([id,name,title],i)=><button type="button" key={id} onClick={()=>pick(i)} aria-pressed={choice===i} aria-label={ar?title:name} title={ar?title:name}><img loading="lazy" width="68" height="68" src={"/studio/"+id+".webp"} alt=""/></button>)}</div>
+        <h3>{ar?"الخلفية":"Backdrop"}</h3>
+        <div className="picker backdrops">{scenes.map(([id,name,title],i)=><button type="button" key={id} onClick={()=>change(i)} aria-pressed={scene===i} aria-label={ar?title:name}><img loading="lazy" width="140" height="52" src={id} alt=""/>{scene===i&&<Check size={16}/>}</button>)}</div>
+      </div>
+      <div className="identity">
+        <img width="700" height="260" loading="lazy" src={scenes[scene][0]} alt=""/>
+        <div className="who"><Portrait frame={frames[choice][0]}/><div><strong>Luna<Crown size={20}/></strong><span>@luna</span></div></div>
+        <p>{ar?"حلقة أخرى وننام 🌙":"Just one more episode 🌙"}</p>
+        <div className="stats">{(ar?["المشاهدة","العناوين","المشاهدات","الأصدقاء"]:["Watched","Titles","Views","Friends"]).map((label,i)=><div key={i}><bdi>{["103h","231","9","13"][i]}</bdi>{label}</div>)}</div>
+        <a href="#features" className="textlink">{ar?"شاهد الإطار في الغرفة":"See it in the room"}<ArrowUpRight size={18}/></a>
+      </div>
+    </div></section>
+    <section className="wrap rewards">
+      <img loading="lazy" src="/studio/gift.webp" width="460" height="460" alt=""/>
+      <div><p className="eyebrow">Prime Tokens</p><h2>{ar?"زينة تستحق الانتظار.":"Save up for that frame."}</h2>
+      <p>{ar?"اجمع رموز Prime داخل التطبيق بمرور الوقت واستخدمها لفتح إطارات ولافتات وزينة جديدة من متجر رموز Prime، مع إعلانات مكافآت اختيارية لكسب المزيد.":"Earn Prime Tokens over time and spend them on frames, banners and nameplates in the Prime Token Store. Optional rewarded ads help you collect more."}</p>
+      <Link className="textlink" href="/pricing">{ar?"قارن الخطط":"Compare Free and Premium"} <ArrowRight className="arrow" size={18}/></Link></div>
+    </section>
+  </>
 }

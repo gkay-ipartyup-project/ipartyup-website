@@ -1,198 +1,54 @@
 "use client"
-
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Download, Globe2, Menu, X } from "lucide-react"
 import { Logo } from "./logo"
 import { useLanguage } from "@/lib/language-context"
 
 export function Navbar() {
+  const {isArabic: ar, setLanguage} = useLanguage()
+  const loc = usePathname()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const pathname = usePathname()
-  const { language, setLanguage, t, isArabic } = useLanguage()
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40)
-    }
-    handleScroll()
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-
-  // Close mobile menu when navigating
-  useEffect(() => {
-    setOpen(false)
-  }, [pathname])
-
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/"
-    return pathname.startsWith(href)
-  }
-
-  const navLinks = [
-    { label: t.nav.home, href: "/" },
-    { label: t.nav.about, href: "/about" },
-    { label: t.nav.pricing, href: "/pricing" },
-    { label: t.nav.updates, href: "/updates" },
-    { label: t.nav.downloads, href: "/download", green: true },
+  const menu = useRef<HTMLButtonElement>(null)
+  const bar = useRef<HTMLElement>(null)
+  useEffect(()=>{
+    const mast=bar.current
+    function onScroll(){mast?.toggleAttribute("data-scrolled",window.scrollY>26)}
+    onScroll()
+    window.addEventListener("scroll",onScroll,{passive:true})
+    return ()=>window.removeEventListener("scroll",onScroll)
+  },[])
+  const links = [
+    ["/#features", "Features", "المزايا"], ["/pricing","Pricing","الأسعار"],
+    ["/updates","Updates","التحديثات"], ["/about","About","عن التطبيق"],
+    ["/support","Support","الدعم"],
   ]
-
-  return (
-    <header
-      dir={isArabic ? "rtl" : "ltr"}
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 border-b ${
-        scrolled || open
-          ? "bg-stremio-dark/95 backdrop-blur border-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
-          : "bg-transparent border-transparent"
-      }`}
-    >
-      <nav
-        className={`mx-auto flex max-w-[1320px] items-center justify-between px-5 sm:px-6 transition-[padding] duration-300 ${
-          scrolled ? "py-3.5" : "py-4 sm:py-5"
-        }`}
-      >
-        <Link
-          href="/"
-          className="group flex shrink-0 items-center"
-          aria-label="iPartyUp home"
-        >
-          <Logo className="text-white" />
-        </Link>
-
-        {/* Desktop & Tablet-landscape Nav */}
-        <div className="hidden items-center gap-7 lg:flex">
-          <ul className="flex items-center gap-7 text-[15px] font-medium">
-            {navLinks.map((link) => {
-              const active = isActive(link.href)
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className={`group relative pb-1 transition-colors duration-200 ${
-                      link.green
-                        ? "font-semibold text-stremio-green hover:text-stremio-green-light"
-                        : active
-                          ? "text-white"
-                          : "text-white/75 hover:text-white"
-                    }`}
-                  >
-                    {link.label}
-                    <span
-                      className={`absolute inset-x-0 -bottom-0.5 h-0.5 rounded bg-current transition-transform duration-200 origin-center ${
-                        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                      }`}
-                    />
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-
-          <div
-            dir="ltr"
-            className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[13px] font-semibold"
-          >
-            <button
-              type="button"
-              onClick={() => setLanguage("en")}
-              className={`transition-colors duration-200 cursor-pointer ${
-                language === "en"
-                  ? "text-stremio-green font-bold"
-                  : "text-white/55 hover:text-white"
-              }`}
-              aria-label="Switch to English"
-            >
-              EN
-            </button>
-            <span className="text-white/25 font-light select-none">|</span>
-            <button
-              type="button"
-              onClick={() => setLanguage("ar")}
-              className={`transition-colors duration-200 cursor-pointer ${
-                language === "ar"
-                  ? "text-stremio-green font-bold"
-                  : "text-white/55 hover:text-white"
-              }`}
-              aria-label="التبديل إلى العربية"
-            >
-              AR
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile / Tablet controls */}
-        <div className="flex items-center gap-3 lg:hidden">
-          <div
-            dir="ltr"
-            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-semibold"
-          >
-            <button
-              type="button"
-              onClick={() => setLanguage("en")}
-              className={`cursor-pointer ${
-                language === "en" ? "text-stremio-green font-bold" : "text-white/60"
-              }`}
-              aria-label="Switch to English"
-            >
-              EN
-            </button>
-            <span className="text-white/25">|</span>
-            <button
-              type="button"
-              onClick={() => setLanguage("ar")}
-              className={`cursor-pointer ${
-                language === "ar" ? "text-stremio-green font-bold" : "text-white/60"
-              }`}
-              aria-label="التبديل إلى العربية"
-            >
-              AR
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-white cursor-pointer"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
-            aria-expanded={open}
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
+  const down = ar ? "تحميل" : "Download"
+  useEffect(()=>{
+    if (!open) return
+    function dismiss(e: KeyboardEvent) {
+      if(e.key === "Escape") { setOpen(false); menu.current?.focus() }
+    }
+    function outside(e: Event) { if(!bar.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener("keydown",dismiss)
+    document.addEventListener("pointerdown",outside)
+    document.addEventListener("focusin",outside)
+    return ()=>{document.removeEventListener("keydown",dismiss);document.removeEventListener("pointerdown",outside);document.removeEventListener("focusin",outside)}
+  },[open])
+  return <header className="mast" ref={bar}>
+    <a href="#main" className="skip">{ar?"انتقل إلى المحتوى":"Skip to content"}</a>
+    <div className="wrap bar">
+      <Link href="/" onClick={()=>setOpen(false)} aria-label={ar?"الصفحة الرئيسية":"iPartyUp home"}><Logo /></Link>
+      <div className="bar-actions">
+        <button className="lang" onClick={()=>setLanguage(ar?"en":"ar")} lang={ar?"en":"ar"}><Globe2 size={18}/>{ar?"English":"العربية"}</button>
+        <Link href="/download" className="action green top-dl" onClick={()=>setOpen(false)}><Download size={17}/>{down}</Link>
+        <button ref={menu} aria-label={open?(ar?"إغلاق":"Close menu"):(ar?"القائمة":"Open menu")} aria-expanded={open} aria-controls="menu" className="toggle" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
+      </div>
+      <nav id="menu" className={open?"opened":""} aria-label={ar?"رئيسي":"Main"}>
+        {links.map(([href,en,arabic])=><Link key={href} href={href} aria-current={loc===href?"page":undefined} onClick={()=>setOpen(false)}>{ar?arabic:en}</Link>)}
+        <Link className="menu-dl" onClick={()=>setOpen(false)} href="/download">{down}</Link>
       </nav>
-
-      {open && (
-        <div
-          dir={isArabic ? "rtl" : "ltr"}
-          className="border-t border-white/10 bg-stremio-dark/98 px-5 py-5 backdrop-blur lg:hidden"
-        >
-          <ul className="flex flex-col gap-1 text-[16px] font-medium">
-            {navLinks.map((link) => {
-              const active = isActive(link.href)
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className={`block rounded-xl px-3.5 py-2.5 transition-colors ${
-                      link.green
-                        ? "text-stremio-green font-bold hover:bg-white/[0.05]"
-                        : active
-                          ? "bg-white/[0.08] font-bold text-white"
-                          : "text-white/85 hover:bg-white/[0.05] hover:text-white"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-    </header>
-  )
+    </div>
+  </header>
 }

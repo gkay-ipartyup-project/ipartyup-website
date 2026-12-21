@@ -1,160 +1,76 @@
 "use client"
+import { useState } from 'react'
+import Link from 'next/link'
+import { Check, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { Frame, Intro, DownloadLink } from './frame'
+import { useLanguage } from '@/lib/language-context'
+import { price, patreon, policies, type Policy } from '@/lib/storefront'
 
-import Link from "next/link"
-import { Check } from "lucide-react"
-import { Navbar } from "@/components/navbar"
-import { Footer } from "@/components/footer"
-import { useLanguage } from "@/lib/language-context"
+function Includes({items}:{items:string[]}){
+  return <ul>{items.map(i=><li key={i}><Check size={17}/>{i}</li>)}</ul>
+}
 
-export function PricingClient() {
-  const { t, isArabic } = useLanguage()
-
-  const freeFeatures = isArabic
-    ? [
-        "الوصول الكامل إلى الباقة المجانية من مكتبة iPartyUp",
-        "تشغيل مقاطع YouTube وبثوثها المباشرة وملفات Google Drive مدمجة",
-        "استضافة غرف مشاهدة تسع حتى 3 مشاهدين",
-        "محادثة فورية وتفاعلات ودردشة صوتية وتحكم كامل للمضيف",
-        "قائمتي (المفضلة والمشاهدة لاحقاً) وفلاتر المكتبة والترجمة السحابية",
-        "إمكانية طلب محتوى جديد (تتجدد كل 72 ساعة)",
-      ]
-    : [
-        "Access to the free tier of the iPartyUp library",
-        "YouTube, YouTube Live, and Google Drive sync built in",
-        "Host watch rooms with up to 3 viewers",
-        "Real-time text chat, voice chat, reactions, and host controls",
-        "My List (Favorites & Watch Later), library filters, and cloud subtitles",
-        "Content requests (refreshes every 72 hours)",
-      ]
-
-  const premiumFeatures = isArabic
-    ? [
-        "وصول كامل وغير محدود لكافة محتويات مكتبة iPartyUp بجودة HD",
-        "استضافة حفلات مشاهدة ضخمة تسع حتى 12 مستخدماً",
-        "دعوة صديق من الفئة المجانية لمشاهدة محتوى Premium معك",
-        "نافذة محادثة عائمة بملء الشاشة ولوحة إشعارات الإصدارات الجديدة",
-        "زينة الملف الشخصي الحصرية ومزامنة متابعة المشاهدة وشارة الداعم",
-        "أولوية طلبات المحتوى (كل 24 ساعة بدلاً من 72) ومحادثة مباشرة مع المطور",
-      ]
-    : [
-        "Full access to the entire iPartyUp HD content library",
-        "Host watch parties with up to 12 viewers",
-        "Invite 1 free-tier friend to enjoy Premium content with you",
-        "Floating fullscreen chat overlay and dashboard release notifications",
-        "Synced Continue Watching, exclusive Profile Decorations, and Supporter badge",
-        "Priority content requests (24h instead of 72h) and direct chat with the developer",
-      ]
-
-  return (
-    <main className="relative overflow-x-clip">
-      <Navbar />
-
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-stremio-dark">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_85%_-10%,#0a4f24_0%,#071f0f_38%,#0a0a0a_70%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(80%_90%_at_15%_20%,#0d3d1a_0%,transparent_55%)]" />
-        </div>
-
-        <div className="relative mx-auto max-w-[1320px] px-5 sm:px-6 pb-[120px] pt-[150px] sm:pt-[180px] lg:pb-[170px] lg:pt-[200px]">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl font-extrabold leading-[1.12] text-white sm:text-5xl lg:text-6xl">
-              {t.pricing.title}
-            </h1>
-            <p className="mt-5 sm:mt-6 text-base sm:text-lg leading-relaxed text-white/80">
-              {t.pricing.subtitle}
-            </p>
-          </div>
-        </div>
+export function PricingClient(){
+  const {isArabic:ar}=useLanguage()
+  const [count,setCount]=useState(3)
+  const free=ar?[
+    'غرف لثلاثة مشاهدين بحد أقصى',
+    'أفلام ومسلسلات وأنمي الفئة المجانية مع YouTube والبث المباشر وGoogle Drive',
+    'دردشة صوتية ونصية وتفاعلات وتحكم المضيف والمضيف المشارك',
+    'طلب محتوى كل ٧٢ ساعة',
+    'تجربة مجانية لـ Premium لمدة ٧ أيام للحسابات الجديدة بلا بطاقة دفع'
+  ]:[
+    'Rooms for up to 3 viewers',
+    'Free-tier movies, shows & anime plus YouTube, YouTube Live and Google Drive',
+    'Voice chat, room chat, reactions and Host / Co-Host controls',
+    'A content request every 72 hours',
+    '7-day free Premium trial on new accounts (no card needed)'
+  ]
+  const premium=ar?[
+    'غرف لما يصل إلى ١٢ مشاهدًا',
+    'المكتبة الكاملة بجودة HD (أفلام ومسلسلات وأنمي مع ترجمة ودبلجة)',
+    'استضف صديقًا واحدًا بحساب مجاني داخل غرفة Premium الخاصة بك',
+    'دردشة عائمة بملء الشاشة ومزامنة متابعة المشاهدة وإشعارات الإصدارات',
+    'شارة الداعم الذهبية وزينة حصرية للملف الشخصي',
+    'دعم ذو أولوية وطلب محتوى كل ٢٤ ساعة'
+  ]:[
+    'Rooms for up to 12 viewers',
+    'Full HD library unlocked (movies, series & anime with Sub and Dub)',
+    'Bring 1 friend on Free into your Premium watch party',
+    'Floating full-screen chat, synced Continue Watching & release alerts',
+    'Golden Supporter badge and exclusive profile decor perks',
+    'Priority support and a content request every 24 hours'
+  ]
+  const policyIds: Policy[] = ['delivery', 'refund', 'return', 'cancellation', 'terms', 'privacy']
+  return <Frame>
+    <Intro label={ar?'الأسعار':'Pricing'} title={ar?<>كم شخصاً <em>سيشاهد؟</em></>:<>Who’s <em>watching?</em></>} copy={ar?'يبدأ كل حساب جديد بسبعة أيام مجانية من Premium بلا حاجة لبطاقة دفع. بعدها تعود تلقائيًا إلى الخطة المجانية إن لم ترقّ حسابك.':'Every new account starts with a 7-day free Premium trial, no card required. Stay on Free forever when your trial ends, or upgrade to a Premium Supporter pass.'}/>
+    <div className="wrap base-pad">
+      <section className="headcount">
+        <label htmlFor="viewers">{ar?"المشاهدون مع المضيف":"Viewers including you"} <output htmlFor="viewers">{count}</output></label>
+        <input id="viewers" type="range" min="1" max="12" value={count} onChange={e=>setCount(+e.target.value)}/>
+        <p aria-live="polite">{count<=3?(ar?"الغرفة المجانية تناسبكم.":"Your group fits in Free."):(ar?"تحتاجون غرفة Premium.":"Choose a Premium room.")}</p>
       </section>
-
-      {/* Pricing Cards - Skewed Green */}
-      <section className="relative pt-16 pb-16 sm:pt-20 sm:pb-20 lg:pt-28 lg:pb-28 -mt-20 sm:-mt-24 z-10">
-        <div className="absolute inset-0 bg-gradient-to-tr from-stremio-green to-stremio-green-dark [transform:skewY(-4deg)] z-0 pointer-events-none" />
-
-        <div className="relative z-10 mx-auto max-w-[1100px] px-5 sm:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Free Plan */}
-            <div className="flex flex-col rounded-3xl border border-white/15 bg-[#0e0e0e]/95 p-7 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <h2 className="text-2xl font-bold text-white">{t.pricing.freePlan}</h2>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-extrabold text-white">$0</span>
-                <span className="text-base sm:text-lg text-white/75">{t.pricing.forever}</span>
-              </div>
-              <p className="mt-4 text-white/80">
-                {t.pricing.freeSubtitle}
-              </p>
-
-              <ul className="mt-8 flex-1 space-y-4">
-                {freeFeatures.map((feat, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-[#1ed765] flex-shrink-0 mt-0.5" strokeWidth={3} aria-hidden="true" />
-                    <span className="text-[15px] text-white/90">{feat}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                href="/download"
-                className="mt-8 block w-full rounded-full border-2 border-white py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-white hover:text-black"
-              >
-                {t.pricing.getStartedFree}
-              </Link>
-            </div>
-
-            {/* Premium Plan */}
-            <div className="relative flex flex-col rounded-3xl border-2 border-[#1ed765] bg-[#0e0e0e]/98 p-7 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1ed765] px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-black">
-                {t.pricing.mostPopular}
-              </div>
-              <h2 className="text-2xl font-bold text-white">{t.pricing.supporterPlan}</h2>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-extrabold text-white">$2.99</span>
-                <span className="text-base sm:text-lg text-white/75">{t.pricing.perMonth}</span>
-              </div>
-              <p className="mt-4 text-white/85">
-                {t.pricing.supporterSubtitle}
-              </p>
-
-              <ul className="mt-8 flex-1 space-y-4">
-                {premiumFeatures.map((feat, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-[#1ed765] flex-shrink-0 mt-0.5" strokeWidth={3} aria-hidden="true" />
-                    <span className="text-[15px] text-white/90">{feat}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                href="/download"
-                className="mt-8 block w-full rounded-full border border-[#1ed765]/50 bg-[#1ed765] py-3.5 text-center text-base font-bold text-black transition-colors hover:bg-[#4de087]"
-              >
-                {t.pricing.becomeSupporter}
-              </Link>
-              <p className="mt-3 text-center text-xs text-white/60">
-                {t.pricing.supporterHint}
-              </p>
-            </div>
-          </div>
+      <div className="plans" data-tier={count<=3?"free":"plus"}>
+        <article className="card"><img className="price-art" width="122" height="122" src="/studio/box.webp" alt=""/><h2>{ar?'مجاني':'Free'}</h2>
+          <p className="cost"><bdi className="amount">US$0</bdi>{ar?'دائمًا':'forever'}</p>
+          <Includes items={free}/><DownloadLink/>
+        </article>
+        <article className="card paid"><img className="price-art" width="122" height="122" src="/studio/package.webp" alt=""/><h2>Premium Supporter</h2>
+          <p className="cost"><bdi className="amount">{price}</bdi>{ar?'لشهر واحد (٣٠ يومًا)':'per month (30 days)'}</p>
+          <Includes items={premium}/>
+          <Link className="action green" href="/checkout">{ar?'الدفع عبر Safepay (بطاقة شهر واحد)':'Pay with Safepay (1-Month Pass)'} <ArrowRight className="arrow" size={18}/></Link>
+          <a className="action bordered" href={patreon} target="_blank" rel="noopener noreferrer">{ar?'اشتراك شهري عبر Patreon':'Subscribe monthly on Patreon'} <ArrowUpRight size={18}/></a>
+        </article>
+      </div>
+      <div className="fine-print">
+        <h2>{ar?"كيف تعمل العضوية والفوترة؟":"How membership and billing work"}</h2>
+        <p>{ar?'تبلغ قيمة بطاقة Premium Supporter لشهر واحد 2.99 دولار أمريكي (US$2.99) عبر Safepay بدون تجديد تلقائي أو رسوم شحن أو رسوم مخفية. يتجدد اشتراك Patreon شهريًا حتى تلغيه من حسابك على Patreon.':'A 1-month Premium Supporter digital pass costs US$2.99 via Safepay with no automatic renewal, no shipping fee and no hidden charges. A Patreon membership renews monthly until you cancel it on Patreon.'}</p>
+        <p>{ar?'العضوية رقمية بالكامل وتُفعّل على حسابك في iPartyUp خلال ٢٤ ساعة بعد تأكيد الدفع (وغالبًا أسرع بكثير). لطلبات الاسترداد يمكنك اختيار قيمة مكافئة من رموز Prime فورًا أو استردادًا نقديًا جزئيًا خلال ١٥ إلى ٣٠ يومًا.':'Membership is delivered digitally to your iPartyUp account within 24 hours of payment verification (usually much faster). If you need a refund, you can choose equivalent Prime Tokens immediately or a partial monetary refund within 15 to 30 days.'}</p>
+        <div className="actions">
+          {policyIds.map(id=><Link className="textlink" key={id} href={'/'+id}>{policies[id][ar?1:0]}</Link>)}
+          <Link className="textlink" href="/support">{ar?'الدعم والتواصل':'Support & contact'}</Link>
         </div>
-      </section>
-
-      {/* FAQ Link - Dark */}
-      <section className="bg-stremio-dark pt-20 pb-20 lg:pt-28 lg:pb-28">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 text-center">
-          <p className="text-lg text-neutral-400">
-            {t.pricing.faqPrompt}
-          </p>
-          <Link
-            href="/#faq"
-            className="mt-6 inline-flex items-center rounded-full border-2 border-[#1ed765] px-8 py-3 text-base font-bold text-white transition-colors hover:bg-[#1ed765] hover:text-black"
-          >
-            {t.pricing.readFaq}
-          </Link>
-        </div>
-      </section>
-
-      <Footer />
-    </main>
-  )
+      </div>
+    </div>
+  </Frame>
 }

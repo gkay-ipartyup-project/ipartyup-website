@@ -1,13 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   images: {
     unoptimized: true,
   },
   async redirects() {
     return [
+      {source:"/contact",destination:"/support",permanent:true},
+      ...["refund","return","delivery","cancellation","privacy"].map(name=>({source:"/"+name+"-policy",destination:"/"+name,permanent:true})),
       {
         source: '/features',
-        destination: '/',
+        destination: '/#features',
         permanent: true,
       },
       {
@@ -61,6 +64,10 @@ const nextConfig = {
     ]
 
     return [
+      {
+        source: '/order/:path*', headers: authHeaders,
+      },
+      { source:'/checkout', headers:authHeaders },
       {
         source: '/auth/:path*',
         headers: authHeaders,

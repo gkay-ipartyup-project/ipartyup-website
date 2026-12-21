@@ -65,11 +65,37 @@ export function isRichDoc(v: unknown): v is RichDoc {
   return !!v && typeof v === "object" && (v as { type?: unknown }).type === "doc"
 }
 
+export interface ReleaseNoteMediaItem {
+  id: string
+  url: string
+  storage_path?: string
+  alt?: string
+  caption?: string
+  width?: number
+  height?: number
+  mime?: string
+}
+
+export interface ChangelogMeta {
+  headline?: string | null
+  display_date?: string | null
+  hero_image?: ReleaseNoteMediaItem | null
+  intro_doc?: RichDoc | null
+  footer_doc?: RichDoc | null
+  show_socials?: boolean
+  show_archive_link?: boolean
+}
+
 export interface ReleaseNoteSection {
   category: string
   category_doc?: RichDoc | null
   icon?: string
   items: (string | RichDoc)[]
+  accent_color?: string | null
+  layout_style?: "editorial" | "bullets"
+  media?: ReleaseNoteMediaItem[]
+  media_layout?: "full" | "grid"
+  badge_label?: string | null
   fontWeight?: number
   textAlign?: "left" | "center" | "right"
   fontSize?: "sm" | "md" | "lg"
@@ -78,8 +104,10 @@ export interface ReleaseNoteSection {
 export interface AppUpdateRow {
   id: string
   version: string
+  delivery_mode?: string | null
   release_notes: ReleaseNoteSection[] | null
   release_notes_ar?: ReleaseNoteSection[] | null
+  changelog_meta?: ChangelogMeta | null
   is_mandatory: boolean
   is_published: boolean
   published_at: string | null

@@ -8,7 +8,7 @@ export const revalidate = 300
 export const metadata: Metadata = createPageMetadata({
   title: "Download iPartyUp App - Windows, macOS & Android Installers",
   description:
-    "Get the official iPartyUp app for Windows, macOS, and Android. Soon coming to iOS. Start hosting synchronized watch parties with friends in under a minute.",
+    "Get iPartyUp for Windows or macOS, or download the Android app from Google Play. iOS is coming soon.",
   path: "/download",
 })
 

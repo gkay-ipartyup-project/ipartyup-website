@@ -25,30 +25,39 @@ export interface LatestDownloads {
  * visitors immediately receive full changelog HTML without a loading spinner.
  */
 export async function fetchInitialPublishedUpdates(): Promise<AppUpdateRow[] | null> {
-  try {
-    const base = SUPABASE_PUBLIC_URL.replace(/\/$/, "")
-    const url =
-      `${base}/rest/v1/app_updates` +
-      `?select=id,version,release_notes,is_mandatory,is_published,published_at,created_at,publish_windows,publish_macos` +
-      `&is_published=eq.true` +
-      `&order=published_at.desc.nullslast,created_at.desc` +
-      `&limit=20`
-
-    const res = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      },
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(4500),
-    })
-
-    if (!res.ok) return null
-    const data = await res.json()
-    return Array.isArray(data) ? (data as AppUpdateRow[]) : null
-  } catch {
-    return null
+  const base = SUPABASE_PUBLIC_URL.replace(/\/$/, "")
+  const headers = {
+    apikey: SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
   }
+  const selects = [
+    "id,version,delivery_mode,release_notes,changelog_meta,is_mandatory,is_published,published_at,created_at,publish_windows,publish_macos,publish_android",
+    "id,version,release_notes,is_mandatory,is_published,published_at,created_at,publish_windows,publish_macos",
+  ]
+
+  for (const fields of selects) {
+    try {
+      const url =
+        `${base}/rest/v1/app_updates` +
+        `?select=${fields}` +
+        `&is_published=eq.true` +
+        `&order=published_at.desc.nullslast,created_at.desc` +
+        `&limit=20`
+
+      const res = await fetch(url, {
+        headers,
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(4500),
+      })
+
+      if (!res.ok) continue
+      const data = await res.json()
+      return Array.isArray(data) ? (data as AppUpdateRow[]) : null
+    } catch {
+      return null
+    }
+  }
+  return null
 }
 
 /**

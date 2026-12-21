@@ -16,9 +16,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? new Date("2026-11-25T00:00:00Z")
     : latestReleaseDate
 
-  const staticLastModified = new Date("2026-11-26T00:00:00Z")
+  const staticLastModified = new Date("2026-12-21T00:00:00Z")
 
   return [
+    ...["refund","return","delivery","cancellation","support"].map(path=>({url:SITE_URL+"/"+path,lastModified:staticLastModified,changeFrequency:"monthly" as const,priority:0.5})),
     {
       url: SITE_URL,
       lastModified: safeReleaseDate,

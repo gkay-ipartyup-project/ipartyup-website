@@ -1,114 +1,28 @@
 "use client"
+import { TELEGRAM_COMMUNITY_URL } from "@/lib/constants"
+import Link from 'next/link'
+import { useLanguage } from '@/lib/language-context'
+import { Frame, Callout } from './frame'
 
-import { Navbar } from "@/components/navbar"
-import { Footer } from "@/components/footer"
-import { useLanguage } from "@/lib/language-context"
-
-export function AboutClient() {
-  const { t } = useLanguage()
-
-  return (
-    <main className="relative overflow-x-clip">
-      <Navbar />
-
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-stremio-dark">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_85%_-10%,#0a4f24_0%,#071f0f_38%,#0a0a0a_70%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(80%_90%_at_15%_20%,#0d3d1a_0%,transparent_55%)]" />
-        </div>
-
-        <div className="relative mx-auto max-w-[1320px] px-5 sm:px-6 pb-[120px] pt-[150px] sm:pt-[180px] lg:pb-[170px] lg:pt-[200px]">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl font-extrabold leading-[1.12] text-white sm:text-5xl lg:text-6xl">
-              {t.about.title}
-            </h1>
-            <p className="mt-5 sm:mt-6 text-lg leading-relaxed text-white/80">
-              {t.about.subtitle}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Story Section - Skewed Green */}
-      <section className="relative pt-16 pb-16 sm:pt-20 sm:pb-20 lg:pt-28 lg:pb-28 -mt-20 sm:-mt-24 z-10">
-        <div className="absolute inset-0 bg-gradient-to-tr from-stremio-green to-stremio-green-dark [transform:skewY(-4deg)] z-0 pointer-events-none" />
-
-        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-6">
-          <div className="max-w-4xl mx-auto text-white">
-            <p className="text-lg sm:text-xl leading-relaxed text-white/95">
-              {t.about.p1}
-            </p>
-            <p className="mt-6 text-lg sm:text-xl leading-relaxed text-white/95">
-              {t.about.p2}
-            </p>
-            <p className="mt-6 text-lg sm:text-xl leading-relaxed text-white/95">
-              {t.about.p3}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Values Section - Dark */}
-      <section className="bg-stremio-dark pt-20 pb-20 lg:pt-28 lg:pb-28">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
-            <div className="text-center md:text-start">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7 text-[#1ed765]" aria-hidden="true">
-                  <rect x="2" y="7" width="20" height="15" rx="2" />
-                  <polyline points="17 2 12 7 7 2" />
-                </svg>
-              </div>
-              <h2 className="mt-5 text-2xl font-bold text-white">{t.about.v1Title}</h2>
-              <p className="mt-3 text-base sm:text-lg leading-relaxed text-neutral-400">
-                {t.about.v1Desc}
-              </p>
-            </div>
-
-            <div className="text-center md:text-start">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7 text-[#1ed765]" aria-hidden="true">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              </div>
-              <h2 className="mt-5 text-2xl font-bold text-white">{t.about.v2Title}</h2>
-              <p className="mt-3 text-base sm:text-lg leading-relaxed text-neutral-400">
-                {t.about.v2Desc}
-              </p>
-            </div>
-
-            <div className="text-center md:text-start">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7 text-[#1ed765]" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              </div>
-              <h2 className="mt-5 text-2xl font-bold text-white">{t.about.v3Title}</h2>
-              <p className="mt-3 text-base sm:text-lg leading-relaxed text-neutral-400">
-                {t.about.v3Desc}
-              </p>
-            </div>
-
-            <div className="text-center md:text-start">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7 text-[#1ed765]" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-              </div>
-              <h2 className="mt-5 text-2xl font-bold text-white">{t.about.v4Title}</h2>
-              <p className="mt-3 text-base sm:text-lg leading-relaxed text-neutral-400">
-                {t.about.v4Desc}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <Footer />
-    </main>
-  )
+export function AboutClient(){
+  const {isArabic:ar}=useLanguage()
+  return <Frame><div className="wrap story">
+    <div>
+      <div className="author"><img width="76" height="76" src="/screen/host.webp" alt=""/><div><b>Gkay</b><span>{ar?"مؤسس ومطوّر iPartyUp":"Creator of iPartyUp"}</span></div></div><p className="eyebrow">{ar?'عن iPartyUp':'About iPartyUp'}</p>
+      <h1>{ar?<>فيلم واحد،<br/><em>بيوت مختلفة.</em></>:<>One movie.<br/><em>Different homes.</em></>}</h1>
+      <p className="lede">{ar?'أطوّر iPartyUp بمفردي حتى لا تمنع المسافات الأصدقاء من قضاء سهرة معاً.':'I’m the solo developer behind iPartyUp. I built it for friends who still want a movie night, even when they live miles apart.'}</p>
+      <p>{ar?'أحياناً تكون ضحكة صديقك في منتصف المشهد أجمل ما في الفيلم. لهذا جمعت المشاهدة والمحادثة الصوتية والتفاعلات في غرفة واحدة.':'Sometimes the best part of a film is hearing your friend laugh halfway through a scene. That’s why the player, voice chat and reactions share one room.'}</p>
+      <p>{ar?'أقرأ الملاحظات بنفسي. أخبرني بما ينقص التطبيق أو تابع آخر ما أضفته.':'I read your feedback myself. Tell me what would make your next watch party better, or see what I’ve been working on.'}</p>
+      <div className="actions"><Link className="action green" href="/support">{ar?'تواصل معي':'Get in touch'}</Link><Link className="textlink" href="/updates">{ar?'آخر التحديثات':'Latest updates'} ↗</Link></div>
+    </div>
+    <div className="story-phone"><video width="288" height="640" poster="/screen/demo.webp" src="/app-video.mp4" aria-label={ar?'جولة في التطبيق':'Mobile app tour'} controls muted playsInline preload="none"/></div>
+  </div>
+    <section className="wrap letter">
+      <img loading="lazy" width="460" height="300" src="/cinema/rooftop-phone.webp" alt=""/>
+      <div><p className="eyebrow">{ar?"المجتمع":"Community"}</p>
+        <h2>{ar?"ماذا سنشاهد الليلة؟":"What’s on tonight?"}</h2>
+        <p>{ar?"انضم إلى مجتمع iPartyUp على تيليجرام وشارك اقتراحاتك وتابع أخبار الإصدارات.":"Join the iPartyUp community on Telegram to trade recommendations, share ideas and follow new releases."}</p>
+        <a className="textlink" href={TELEGRAM_COMMUNITY_URL} target="_blank" rel="noopener noreferrer">{ar?"انضم إلى المجتمع":"Join the community"} ↗</a>
+      </div>
+    </section><Callout/></Frame>
 }

@@ -1,32 +1,19 @@
-import type { Metadata } from "next"
-import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/hero"
-import { StreamingEnhanced } from "@/components/streaming-enhanced"
-import { WatchEnjoy } from "@/components/watch-enjoy"
-import { TvSection } from "@/components/tv-section"
 import { Faq } from "@/components/faq"
-import { ReviewCta } from "@/components/review-cta"
-import { Footer } from "@/components/footer"
+import { Frame, Callout } from "@/components/frame"
+import { fetchInitialPublishedUpdates } from "@/lib/public-data"
 import { createPageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = createPageMetadata({
-  title: "iPartyUp - Watch Together in Perfect Sync",
-  description:
-    "iPartyUp is a synchronized watch-party streaming app for Windows, macOS, and Android. Watch movies, series, and anime together in frame-perfect sync with friends and family.",
-  path: "/",
+export const revalidate = 300
+
+export const metadata = createPageMetadata({
+  title: "iPartyUp | Watch together, even when apart",
+  description: "Host a free watch party on Windows, macOS or Android. Sync movies, shows and anime, see who's ready and talk with friends while you watch.",
+  path: "/"
 })
 
-export default function Page() {
-  return (
-    <main className="relative overflow-x-clip">
-      <Navbar />
-      <Hero />
-      <StreamingEnhanced />
-      <WatchEnjoy />
-      <TvSection />
-      <Faq />
-      <ReviewCta />
-      <Footer />
-    </main>
-  )
+export default async function Page(){
+  const updates = await fetchInitialPublishedUpdates()
+  const latest = updates?.[0] ?? null
+  return <Frame><Hero latestVersion={latest?.version ?? null} latestHeadline={latest?.changelog_meta?.headline ?? null}/><Faq/><Callout/></Frame>
 }

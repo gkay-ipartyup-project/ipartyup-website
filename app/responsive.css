@@ -1,0 +1,51 @@
+@media(max-width:1060px){
+ :root{--rail:90%}
+ .bar-actions{gap:14px}
+ .bar .ipu-logo{font-size:1.08rem}
+ .bar .ipu-logo img{width:26px}
+ .bar nav{gap:17px}
+}
+@media(max-width:940px){
+ .bar{height:68px}
+ .toggle{display:flex;width:36px;margin-inline-end:0}
+ .bar nav{display:none}
+ .bar nav.opened{display:flex;position:absolute;inset:100% 0 auto;background:#111214;flex-direction:column;align-items:stretch;gap:0;padding:10px 5% 25px;border-bottom:1px solid var(--divider);max-height:calc(100dvh - 68px);overflow:auto}
+ .bar nav a{font-size:1rem;color:white;padding-block:13px;border-bottom:1px solid var(--divider)}
+ .bar .menu-dl{display:block;color:var(--green)}
+ .end-grid{grid-template-columns:1.3fr 1fr 1fr 1fr}
+ .credit{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:720px){
+ :root{--round:20px;--space:60px}
+ .bar{height:64px}
+ .bar-actions{gap:12px}
+ .bar .ipu-logo{gap:6px;font-size:1.08rem}
+ .bar .ipu-logo img{width:24px}
+ .top-dl.action{display:none}
+ .lang{font-size:.85rem}
+ :where(.site) h1{font-size:clamp(41px,10vw,61px)}
+ :where(.site) h2{font-size:clamp(34px,8.5vw,51px)}
+ :where(.site) h3{font-size:1.12rem}
+ .action{font-size:.89rem;min-height:48px;padding:13px 17px}
+ .actions{margin-top:24px;gap:14px}
+ .site .eyebrow{font-size:.72rem;margin-bottom:12px}
+ .pagehead{padding:42px 0 32px}
+ .site .lede{font-size:1rem;margin-top:16px}
+ .site .questions{grid-template-columns:1fr;gap:22px}
+ .questions .textlink{margin-top:8px}
+ .site summary{font-size:1rem;padding-block:19px}
+ .callout .wrap{display:block;padding-block:56px}
+ .callout .action{margin-top:24px}
+ .end-grid{grid-template-columns:1fr 1fr;gap:28px 14px;padding-top:44px}
+ .end-grid>div{gap:0}
+ .end-grid .signature{grid-column:1/-1}
+ .signature img{width:48px}
+ .signature h3{font-size:1.55rem;margin:14px 0}
+ .end-grid>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+ .end-grid>div:last-child h3{grid-column:1/-1}
+ .end-grid a:not(.join){font-size:.86rem;padding-block:7px}
+ .signoff{margin-block:34px 22px}
+ .signoff>span{font-size:11cqw}
+ .credit{font-size:.73rem}
+}
+@media(max-width:365px){.bar .ipu-logo{font-size:.935rem}.bar-actions{gap:5px}.lang svg{display:none}.signoff>span{font-size:10cqw}}
