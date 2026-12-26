@@ -1,0 +1,63 @@
+.guide { padding-block: 36px var(--space); overflow-wrap: anywhere; }
+.crumbs { display: flex; gap: 12px; align-items: center; font-size: .88rem; color: var(--copy); }
+.crumbs a { font-weight: 700; color: white; }
+.crumbs a:hover { color: var(--green); }
+.intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 6%; align-items: center; padding-block: clamp(44px, 6vw, 90px); }
+.intro img { width: 100%; height: auto; }
+.intro h1 { font-size: clamp(2.6rem, 4.7vw, 4.65rem); }
+.intro a, .section > a { margin-top: 24px; }
+.section { border-top: 1px solid var(--divider); padding-top: clamp(42px, 5vw, 72px); }
+.section + .section { margin-top: clamp(44px, 6vw, 88px); }
+.section h2 { font-size: clamp(2rem, 3.4vw, 3.45rem); }
+.section h3 { font-size: clamp(1.2rem, 1.65vw, 1.45rem); line-height: 1.35; }
+.section p { max-width: 70ch; margin-top: 13px; }
+.scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 7%; margin-top: 38px; }
+.scenarios p { max-width: 53ch; }
+.table { border-collapse: collapse; width: 100%; text-align: start; margin-top: 32px; }
+.table tr { border-bottom: 1px solid var(--divider); }
+.table td, .table th { text-align: start; vertical-align: top; padding: 22px 20px; }
+.table thead { background: var(--plate); font-size: .92rem; }
+.table td { font-size: .97rem; color: var(--copy); width: 29%; }
+.table td:nth-child(2) { width: 21%; }
+.table th a { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.table th a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.table tbody tr:first-child th { color: var(--green); }
+.table td span { display: none; }
+.section .note { font-size: .87rem; margin-top: 18px; }
+.checker { background: var(--plate); border-radius: var(--round); padding: clamp(22px, 3vw, 44px); }
+.checker h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 24px; }
+.pair label { font-weight: 700; font-size: .88rem; }
+.pair select { display: block; color-scheme: dark; width: 100%; margin-top: 6px; padding: 11px; border: 1px solid #63666d; border-radius: 10px; background: var(--ground); font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; }
+.checker p { display: flex; align-items: flex-start; gap: 10px; }
+.checker p svg { color: var(--green); margin-top: .22em; }
+.checker a { margin-top: 12px; }
+.steps { margin-top: 30px; list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: .24fr 1fr 1.7fr; gap: 24px; align-items: baseline; padding-block: 28px; border-top: 1px solid var(--divider); }
+.steps li::before { counter-increment: step; content: counter(step, decimal-leading-zero); font-weight: 800; font-size: 1.28rem; color: var(--green); font-variant-numeric: tabular-nums; }
+.steps p { margin-top: 0; }
+@media(max-width: 960px) {
+  .intro { grid-template-columns: 1fr; gap: 32px; }
+  .intro h1 { font-size: clamp(2.35rem, 7.5vw, 4rem); max-width: 18ch; }
+  .intro img { max-width: 540px; margin-inline: auto; }
+  .checker { max-width: 620px; }
+  .steps li { grid-template-columns: 38px 1fr; gap: 10px; }
+  .steps p { grid-column: 2; }
+  .table, .table tbody { display: block; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tr { display: grid; gap: 12px; padding-block: 24px; }
+  .table tr:first-child { border-top: 1px solid var(--divider); }
+  .table th { font-size: 1.26rem; padding: 0; }
+  .table td, .table td:nth-child(2) { display: grid; grid-template-columns: 28% 1fr; gap: 12px; padding: 0; width: 100%; }
+  .table td span { display: block; color: white; font-size: .89rem; font-weight: 650; }
+}
+@media(max-width: 620px) {
+  .guide { padding-top: 24px; }
+  .scenarios { grid-template-columns: 1fr; gap: 24px; margin-top: 30px; }
+  .steps li { padding-block: 20px; }
+  .steps p { grid-column: 1 / -1; }
+  .table td, .table td:nth-child(2) { grid-template-columns: 1fr; gap: 2px; }
+}
+@media(max-width: 450px) {
+  .pair { grid-template-columns: 1fr; }
+}

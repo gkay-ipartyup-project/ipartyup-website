@@ -6,9 +6,9 @@ import { createPageMetadata } from "@/lib/seo"
 export const revalidate = 300
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Download iPartyUp App - Windows, macOS & Android Installers",
+  title: "Download iPartyUp for Android, Windows & Mac | Watch Party App",
   description:
-    "Get iPartyUp for Windows or macOS, or download the Android app from Google Play. iOS is coming soon.",
+    "Get the free iPartyUp app for Android, Windows or macOS. Host a movie night or join a friend's watch party with a six-character room code.",
   path: "/download",
 })
 

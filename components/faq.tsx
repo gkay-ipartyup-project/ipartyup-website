@@ -22,6 +22,13 @@ export function Faq() {
   ]
   return <section className="wrap block-space questions" id="faq">
     <div><p className="eyebrow">{ar?"مساعدة":"FAQ"}</p><h2>{ar?"أسئلة شائعة":"Good to know."}</h2><Link className="textlink" href="/support">{ar?"تواصل مع الدعم":"Get support"} ↗</Link></div>
-    <div>{items.map(([title,text])=><details key={title}><summary>{title}<Plus size={21}/></summary><p>{text}</p></details>)}</div>
+    <div>{items.map(([title,text])=><details key={title}><summary>{title}<Plus size={21}/></summary><p>{text}</p></details>)}
+      <details>
+        <summary>{ar?"هل أستطيع استخدام iPartyUp بديلاً عن Rave؟":"Can I use iPartyUp as a Rave alternative?"}<Plus size={21}/></summary>
+        <p>{ar?"نعم، إذا كنتم تستخدمون Android أو Windows أو macOS. يمكن لثلاثة أشخاص المشاهدة معاً مجاناً في غرفة خاصة مع دردشة صوتية. اختاروا التطبيق حسب أجهزتكم ومصدر الفيديو.":"Yes, if everyone is on Android, Windows or macOS. Up to three people can watch together in a private room with voice chat for free. Check which app supports your devices and video source first."}
+          {" "}<Link href="/rave-alternative" className="textlink">{ar?"قارن iPartyUp وRave والتطبيقات الأخرى":"Compare iPartyUp, Rave and other watch party apps"}</Link>
+        </p>
+      </details>
+    </div>
   </section>
 }

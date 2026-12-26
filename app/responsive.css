@@ -13,6 +13,8 @@
  .bar nav a{font-size:1rem;color:white;padding-block:13px;border-bottom:1px solid var(--divider)}
  .bar .menu-dl{display:block;color:var(--green)}
  .end-grid{grid-template-columns:1.3fr 1fr 1fr 1fr}
+ .signature .footer-brand{font-size:1.2rem;gap:8px}
+ .signature .footer-brand img{width:30px}
  .credit{flex-wrap:wrap;gap:10px}
 }
 @media(max-width:720px){

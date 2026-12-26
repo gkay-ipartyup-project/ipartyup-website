@@ -2,6 +2,24 @@ import type { Metadata } from "next"
 
 export const SITE_URL = "https://ipartyup.party"
 
+export const HOME_TITLE = "iPartyUp | Watch Movies, Anime & TV Shows Together Online"
+export const HOME_DESCRIPTION =
+  "Start a free watch party for up to three people. Watch movies, anime, TV shows or YouTube in sync with voice chat on Android, Windows and macOS."
+
+export const WATCH_GUIDE = {
+  path: "/how-to-watch-together",
+  label: "Watch party guide",
+  title: "How to Watch Movies Together Online With Voice Chat | iPartyUp",
+  description: "Set up a private watch party on Android, Windows or Mac. Check your devices, invite a friend with a room code and keep playback in sync.",
+}
+
+export const COMPARISON = {
+  path: "/rave-alternative",
+  label: "Compare watch party apps",
+  title: "A Rave Alternative for Watch Parties | iPartyUp vs Rave",
+  description: "Compare iPartyUp, Rave, Teleparty and Watch2Gether by device, video source and room setup. Find a watch party app for friends or a long-distance movie date.",
+}
+
 export const DEFAULT_OG_IMAGE = {
   url: "/og-image.jpg?v=3",
   width: 1280,
@@ -36,14 +54,13 @@ export function createPageMetadata({
   path,
 }: PageMetadataOptions): Metadata {
   const normalizedPath = path === "/" ? "/" : path.replace(/\/+$/, "")
-  const canonicalUrl =
-    normalizedPath === "/" ? SITE_URL : `${SITE_URL}${normalizedPath}`
+  const canonicalUrl = new URL(normalizedPath, SITE_URL).href
 
   return {
     title,
     description,
     alternates: {
-      canonical: normalizedPath,
+      canonical: canonicalUrl,
     },
     openGraph: {
       type: "website",

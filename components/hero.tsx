@@ -65,7 +65,7 @@ export function Hero({latestVersion,latestHeadline}:{latestVersion?:string|null;
         <div className="opening">
           <Link href="/updates" className="new"><span>{pillVer}</span>{pillText}<ChevronRight size={15} className="arrow"/></Link>
           <h1>{ar?<>سهرتكم، <em>بنفس اللحظة.</em></>:<>Movie night, <em>in sync.</em></>}</h1>
-          <p className="lede">{ar?"شاهدوا معاً وتحدثوا بالصوت في غرفة واحدة، مهما بَعُدت المسافات.":"Watch movies, shows and anime with friends. One room, synced playback and voice chat built in."}</p>
+          <p className="lede">{ar?"شاهد الأفلام والمسلسلات والأنمي مع أصدقائك عبر iPartyUp. أنشئ غرفة مجانية لثلاثة أشخاص مع تشغيل متزامن ودردشة صوتية.":"Watch movies, TV shows and anime together on iPartyUp. Start a free watch party for three with synced playback and voice chat."}</p>
           <div className="actions"><DownloadLink/><Tour/></div>
         </div>
         <WatchRoom frame={frames[choice][0]}/>
@@ -77,6 +77,7 @@ export function Hero({latestVersion,latestHeadline}:{latestVersion?:string|null;
       <div><p className="eyebrow">{ar?"غرف المشاهدة":"Watch parties"}</p>
         <h2>{ar?<>مَن سيقول <em>«ثلاثة، اثنان…»؟</em></>:<>Skip the <em>countdown.</em></>}</h2>
         <div className="instructions">{features.map(([title,copy],i)=>{const Icon=[UsersRound,AudioLines,MessagesSquare][i];return <div key={i}><Icon/><div><h3>{title}</h3><p>{copy}</p></div></div>})}</div>
+        <Link className="textlink" href="/how-to-watch-together">{ar?"كيف تشاهد مع أصدقائك خطوة بخطوة":"How to start a watch party"} <ArrowRight className="arrow" size={18}/></Link>
       </div>
       <div className="devices">
         <img src="/laptop-and-mobile.webp" alt={ar?"تطبيق iPartyUp على شاشات مختلفة":"iPartyUp on desktop and mobile"} loading="lazy" width="1200" height="689"/>

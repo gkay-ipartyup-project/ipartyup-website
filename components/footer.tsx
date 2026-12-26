@@ -115,6 +115,7 @@ export function Footer() {
       </div>
       <div><h3>{ar?"استكشف":"Explore"}</h3>
         <Link href="/#features">{ar?"المزايا":"Features"}</Link>
+        <Link href="/rave-alternative">{ar?"مقارنة تطبيقات المشاهدة":"Compare watch party apps"}</Link>
         <Link href="/pricing">{ar?"الأسعار":"Pricing"}</Link>
         <Link href="/checkout">{ar?"شراء Premium":"Checkout"}</Link>
         <Link href="/download">{ar?"تحميل":"Download"}</Link>
@@ -122,7 +123,8 @@ export function Footer() {
         <Link href="/about">{ar?"عن التطبيق":"About"}</Link>
         <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">Google Play</a>
       </div>
-      <div><h3>{ar?"تواصل":"Connect"}</h3>
+      <div><h3>{ar?"مساعدة وتواصل":"Help & community"}</h3>
+        <Link href="/how-to-watch-together">{ar?"دليل المشاهدة معاً":"Watch party guide"}</Link>
         <Link href="/support">{ar?"الدعم والتواصل":"Support & contact"}</Link>
         <Link href="/#faq">{ar?"الأسئلة الشائعة":"FAQs"}</Link>
         <Link href="/#studio">{ar?"تجربة الزينة":"Profile studio"}</Link>
