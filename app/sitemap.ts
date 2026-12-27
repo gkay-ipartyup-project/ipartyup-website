@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticLastModified = new Date("2026-12-21T00:00:00Z")
 
-  const guideDate = new Date("2026-12-26T00:00:00Z")
+  const guideDate = new Date("2026-12-27T18:22:00Z")
   const landingDate = new Date(Math.max(guideDate.getTime(), safeReleaseDate.getTime()))
 
   return [

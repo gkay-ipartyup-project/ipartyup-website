@@ -1,4 +1,5 @@
 "use client"
+import { FREE_ROOM_LIMIT } from "@/lib/room-plans"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { ArrowRight, ArrowUpRight, CirclePlay, X, Crown, Check, ChevronRight, UsersRound, AudioLines, MessagesSquare } from "lucide-react"
@@ -65,7 +66,7 @@ export function Hero({latestVersion,latestHeadline}:{latestVersion?:string|null;
         <div className="opening">
           <Link href="/updates" className="new"><span>{pillVer}</span>{pillText}<ChevronRight size={15} className="arrow"/></Link>
           <h1>{ar?<>سهرتكم، <em>بنفس اللحظة.</em></>:<>Movie night, <em>in sync.</em></>}</h1>
-          <p className="lede">{ar?"شاهد الأفلام والمسلسلات والأنمي مع أصدقائك عبر iPartyUp. أنشئ غرفة مجانية لثلاثة أشخاص مع تشغيل متزامن ودردشة صوتية.":"Watch movies, TV shows and anime together on iPartyUp. Start a free watch party for three with synced playback and voice chat."}</p>
+          <p className="lede">{ar?`شاهد الأفلام والمسلسلات والأنمي مع أصدقائك عبر iPartyUp. أنشئ غرفة مجانية لـ ${FREE_ROOM_LIMIT} شخصاً مع تشغيل متزامن ودردشة صوتية.`:`Watch movies, TV shows and anime together on iPartyUp. Host up to ${FREE_ROOM_LIMIT} people for free with synced playback and voice chat.`}</p>
           <div className="actions"><DownloadLink/><Tour/></div>
         </div>
         <WatchRoom frame={frames[choice][0]}/>
@@ -87,7 +88,7 @@ export function Hero({latestVersion,latestHeadline}:{latestVersion?:string|null;
     <section id="studio" className="studio"><div className="wrap">
       <div className="stylist"><p className="eyebrow">{ar?"تخصيص الملف الشخصي":"Profile studio"}</p>
         <h2>{ar?<>بصمتك <em>في كل غرفة.</em></>:<>Make it <em>yours.</em></>}</h2>
-        <p>{ar?"جرّب إطاراً وخلفية. انظر كيف يظهر إطارك في غرفة المشاهدة أعلاه.":"Try a frame and backdrop. Your frame shows up in the room preview above, too."}</p>
+        <p>{ar?"اختر إطاراً وخلفية وشاهد إطارك في معاينة الغرفة أعلاه. أضف في التطبيق لافتة لاسمك وتأثيراً خاصاً بملفك.":"Match your avatar frame to a banner and see it in the room preview above. In the app, add a nameplate and a profile effect to finish your look."}</p>
         <h3>{ar?"الإطار":"Avatar frame"}</h3>
         <div className="picker">{frames.map(([id,name,title],i)=><button type="button" key={id} onClick={()=>pick(i)} aria-pressed={choice===i} aria-label={ar?title:name} title={ar?title:name}><img loading="lazy" width="68" height="68" src={"/studio/"+id+".webp"} alt=""/></button>)}</div>
         <h3>{ar?"الخلفية":"Backdrop"}</h3>

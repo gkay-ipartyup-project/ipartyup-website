@@ -2,45 +2,50 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { ArrowRight, CheckCircle, Info } from "lucide-react"
+import { ArrowRight, ArrowUpRight, CheckCircle, Info } from "lucide-react"
 import { useLanguage } from "@/lib/language-context"
-import { COMPARISON, WATCH_GUIDE } from "@/lib/seo"
+import { FREE_ROOM_LIMIT } from "@/lib/room-plans"
+import { WATCH_GUIDE } from "@/lib/seo"
+import { TELEGRAM_COMMUNITY_URL } from "@/lib/constants"
+import { DevicePicker, hasApp, type Device } from "./device-picker"
+import { WhatsNext } from "./whats-next"
 import styles from "./guides.module.css"
 
 function DeviceCheck({ ar }: { ar: boolean }) {
-  const [host, setHost] = useState("android")
-  const [friend, setFriend] = useState("windows")
-  const devices = [
-    ["android", "Android"], ["windows", "Windows"], ["macos", "macOS"],
-    ["ios", "iPhone / iPad"], ["linux", "Linux"], ["web", ar ? "متصفح فقط" : "Browser only"],
-  ]
+  const [host, setHost] = useState<Device>("android")
+  const [friend, setFriend] = useState<Device>("windows")
   const pair = [host, friend]
-  const compatible = pair.every(id => ["android", "macos", "windows"].includes(id))
+  const compatible = pair.every(hasApp)
+  const ios = pair.includes("ios")
+  const browser = pair.includes("web")
   const Status = compatible ? CheckCircle : Info
   const result = compatible ?
-    (ar ? "يمكنكما المشاهدة معاً. ثبّتا التطبيق على الجهازين وشاركا رمز الغرفة." :
+    (ar ? "يمكنكما المشاهدة معاً. ثبّتا iPartyUp على الجهازين وشاركا رمز الغرفة." :
       "You can watch together. Install iPartyUp on both devices and share a room code.") :
-    pair.includes("web") ?
-      (ar ? "يمكنك تجربة الغرفة في المتصفح. للانضمام إلى غرفة حقيقية، استخدم التطبيق أو جرّب Watch2Gether لمشاهدة YouTube." :
-        "The browser offers a room preview. To join a live room, use the app or try Watch2Gether for YouTube in a browser.") :
-      (ar ? "يعمل iPartyUp حالياً على Android وWindows وmacOS. إذا تعذّر تغيير الجهاز، يدعم Rave نظامَي iOS وLinux." :
-        "iPartyUp currently runs on Android, Windows and macOS. If you can’t switch devices, Rave supports iOS and Linux.")
+    ios ?
+      (ar ? "تطبيق iPartyUp لنظام iOS قادم قريباً. سأعلن عن إطلاقه أولاً في مجتمعنا على تيليجرام، ثم على الموقع وحساباتنا الاجتماعية. يمكنكما المشاهدة الآن على Android أو Windows أو macOS." :
+        "iPartyUp for iOS is coming soon. I’ll announce the launch on Telegram first, then on this website and social media. You can watch now on Android, Windows or Mac.") :
+    browser ?
+      (ar ? "جرّب غرفة iPartyUp في متصفحك. للمشاهدة مع الأصدقاء، يحتاج كل منكما إلى التطبيق على Android أو Windows أو macOS." :
+        "Try the iPartyUp room preview in your browser. To watch together, each of you needs the app on Android, Windows or Mac.") :
+      (ar ? "إذا كنت تستخدم Linux، يمكنك تجربة الغرفة في المتصفح أو الانضمام من جهاز Android أو Windows أو macOS." :
+        "On Linux, you can preview a room in your browser. To join your friend, use iPartyUp on an Android phone, Windows PC or Mac.")
 
   return <section className={styles.checker}>
     <h2>{ar ? "هل يعمل على جهازينا؟" : "Can we watch together?"}</h2>
     <div className={styles.pair}>
-      {[ar ? "جهازك" : "Your device", ar ? "جهاز صديقك" : "Friend’s device"].map((label, i) =>
-        <label key={label}>{label}
-          <select value={pair[i]} onChange={event => (i ? setFriend : setHost)(event.target.value)}>
-            {devices.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>
-        </label>)}
+      <DevicePicker label={ar ? "جهازك" : "Your device"} value={host} onChange={setHost}/>
+      <DevicePicker label={ar ? "جهاز صديقك" : "Friend’s device"} value={friend} onChange={setFriend}/>
     </div>
-    <p role="status"><Status aria-hidden="true" size={20} />{result}</p>
-    <Link className="textlink" href={compatible ? "/download#" + host : COMPARISON.path}>
-      {compatible ? (ar ? "حمّل التطبيق لجهازك" : "Get the app for your device") :
-        (ar ? "قارن تطبيقات المشاهدة" : "Compare watch party apps")} <ArrowRight className="arrow" size={17} />
-    </Link>
+    <p role="status" aria-atomic="true"><Status aria-hidden="true" size={20} />{result}</p>
+    {ios ?
+      <a className="textlink" href={TELEGRAM_COMMUNITY_URL} target="_blank" rel="noopener noreferrer">
+        {ar ? "انضم إلى مجتمع iPartyUp على تيليجرام" : "Join iPartyUp on Telegram"} <ArrowUpRight size={17}/>
+      </a> :
+      <Link className="textlink" href={compatible ? "/download#" + host : "/#features"}>
+        {compatible ? (ar ? "حمّل التطبيق لجهازك" : "Get the app for your device") :
+          (ar ? "جرّب غرفة iPartyUp" : "Preview an iPartyUp room")} <ArrowRight className="arrow" size={17} />
+      </Link>}
   </section>
 }
 
@@ -68,8 +73,8 @@ export function WatchGuide() {
         <h1>{ar ? <>كيف نشاهد الأفلام <em>معاً عن بُعد؟</em></> :
           <>How to watch movies <em>together online</em></>}</h1>
         <p className="lede">{ar ?
-          "ابدأ غرفة خاصة في iPartyUp وشارك الرمز مع صديقك وشغّل الفيلم لكما معاً. تتسع الغرفة المجانية لثلاثة أشخاص بمن فيهم المضيف، مع دردشة صوتية ونصية." :
-          "Start a private iPartyUp room, send a code and press play for both of you. Free rooms include voice and text chat for up to three people, including the host."}</p>
+          `ابدأ غرفة خاصة في iPartyUp وشارك الرمز مع أصدقائك. تتسع الغرفة المجانية لـ ${FREE_ROOM_LIMIT} شخصاً بمن فيهم المضيف، مع دردشة صوتية ونصية.` :
+          `Start a private iPartyUp room, send a code and press play for everyone. Free rooms include voice and text chat for up to ${FREE_ROOM_LIMIT} people, including the host.`}</p>
       </div>
       <DeviceCheck ar={ar}/>
     </header>
@@ -95,7 +100,8 @@ export function WatchGuide() {
             "For YouTube or Google Drive, try the link on each device first. A room code doesn’t give your friend access to a private file."}</p>
         </div>
       </div>
-      <Link href={COMPARISON.path} className="textlink">{ar ? "قارن بين iPartyUp وRave والتطبيقات الأخرى" : "Compare iPartyUp, Rave and other watch party apps"} <ArrowRight className="arrow" size={18}/></Link>
+      <Link href="/#studio" className="textlink">{ar ? "جرّب إطارات صورتك وخلفيات ملفك" : "Try on avatar frames and profile backgrounds"} <ArrowRight className="arrow" size={18}/></Link>
     </section>
+    <WhatsNext />
   </article>
 }

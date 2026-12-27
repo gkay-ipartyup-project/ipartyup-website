@@ -1,10 +1,11 @@
+import { FREE_ROOM_LIMIT } from "./room-plans"
 import type { Metadata } from "next"
 
 export const SITE_URL = "https://ipartyup.party"
 
 export const HOME_TITLE = "iPartyUp | Watch Movies, Anime & TV Shows Together Online"
 export const HOME_DESCRIPTION =
-  "Start a free watch party for up to three people. Watch movies, anime, TV shows or YouTube in sync with voice chat on Android, Windows and macOS."
+  `Host a free watch party for up to ${FREE_ROOM_LIMIT} people. Watch movies, anime, TV shows or YouTube in sync with voice chat on Android, Windows and macOS.`
 
 export const WATCH_GUIDE = {
   path: "/how-to-watch-together",
@@ -15,9 +16,9 @@ export const WATCH_GUIDE = {
 
 export const COMPARISON = {
   path: "/rave-alternative",
-  label: "Compare watch party apps",
-  title: "A Rave Alternative for Watch Parties | iPartyUp vs Rave",
-  description: "Compare iPartyUp, Rave, Teleparty and Watch2Gether by device, video source and room setup. Find a watch party app for friends or a long-distance movie date.",
+  label: "Why iPartyUp?",
+  title: "iPartyUp | Rave Alternative With Custom Profiles & Voice Chat",
+  description: `Try iPartyUp for synced movies and anime, voice chat and custom profile effects. Host up to ${FREE_ROOM_LIMIT} people free or choose unlimited room size with Premium.`,
 }
 
 export const DEFAULT_OG_IMAGE = {

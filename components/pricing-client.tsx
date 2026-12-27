@@ -1,4 +1,5 @@
 "use client"
+import { FREE_ROOM_LIMIT, PREMIUM_GUEST } from '@/lib/room-plans'
 import { useState } from 'react'
 import Link from 'next/link'
 import { Check, ArrowRight, ArrowUpRight } from 'lucide-react'
@@ -12,31 +13,33 @@ function Includes({items}:{items:string[]}){
 
 export function PricingClient(){
   const {isArabic:ar}=useLanguage()
-  const [count,setCount]=useState(3)
+  const [count,setCount]=useState(FREE_ROOM_LIMIT)
+  const overFree = count > FREE_ROOM_LIMIT
+  const countLabel = overFree ? (ar ? `${FREE_ROOM_LIMIT+1} فأكثر` : `${FREE_ROOM_LIMIT+1}+`) : String(count)
   const free=ar?[
-    'غرف لثلاثة مشاهدين بحد أقصى',
+    `غرف لما يصل إلى ${FREE_ROOM_LIMIT} شخصاً بمن فيهم المضيف`,
     'أفلام ومسلسلات وأنمي الفئة المجانية مع YouTube والبث المباشر وGoogle Drive',
     'دردشة صوتية ونصية وتفاعلات وتحكم المضيف والمضيف المشارك',
     'طلب محتوى كل ٧٢ ساعة',
     'تجربة مجانية لـ Premium لمدة ٧ أيام للحسابات الجديدة بلا بطاقة دفع'
   ]:[
-    'Rooms for up to 3 viewers',
+    `Rooms for up to ${FREE_ROOM_LIMIT} people, including the host`,
     'Free-tier movies, shows & anime plus YouTube, YouTube Live and Google Drive',
     'Voice chat, room chat, reactions and Host / Co-Host controls',
     'A content request every 72 hours',
     '7-day free Premium trial on new accounts (no card needed)'
   ]
   const premium=ar?[
-    'غرف لما يصل إلى ١٢ مشاهدًا',
+    'استضف أي عدد تريده من الأشخاص في الغرفة الواحدة',
     'المكتبة الكاملة بجودة HD (أفلام ومسلسلات وأنمي مع ترجمة ودبلجة)',
-    'استضف صديقًا واحدًا بحساب مجاني داخل غرفة Premium الخاصة بك',
+    PREMIUM_GUEST.ar,
     'دردشة عائمة بملء الشاشة ومزامنة متابعة المشاهدة وإشعارات الإصدارات',
     'شارة الداعم الذهبية وزينة حصرية للملف الشخصي',
     'دعم ذو أولوية وطلب محتوى كل ٢٤ ساعة'
   ]:[
-    'Rooms for up to 12 viewers',
+    'Unlimited room size when you host',
     'Full HD library unlocked (movies, series & anime with Sub and Dub)',
-    'Bring 1 friend on Free into your Premium watch party',
+    PREMIUM_GUEST.en,
     'Floating full-screen chat, synced Continue Watching & release alerts',
     'Golden Supporter badge and exclusive profile decor perks',
     'Priority support and a content request every 24 hours'
@@ -46,11 +49,11 @@ export function PricingClient(){
     <Intro label={ar?'الأسعار':'Pricing'} title={ar?<>كم شخصاً <em>سيشاهد؟</em></>:<>Who’s <em>watching?</em></>} copy={ar?'يبدأ كل حساب جديد بسبعة أيام مجانية من Premium بلا حاجة لبطاقة دفع. بعدها تعود تلقائيًا إلى الخطة المجانية إن لم ترقّ حسابك.':'Every new account starts with a 7-day free Premium trial, no card required. Stay on Free forever when your trial ends, or upgrade to a Premium Supporter pass.'}/>
     <div className="wrap base-pad">
       <section className="headcount">
-        <label htmlFor="viewers">{ar?"المشاهدون مع المضيف":"Viewers including you"} <output htmlFor="viewers">{count}</output></label>
-        <input id="viewers" type="range" min="1" max="12" value={count} onChange={e=>setCount(+e.target.value)}/>
-        <p aria-live="polite">{count<=3?(ar?"الغرفة المجانية تناسبكم.":"Your group fits in Free."):(ar?"تحتاجون غرفة Premium.":"Choose a Premium room.")}</p>
+        <label htmlFor="viewers">{ar?"المشاهدون مع المضيف":"Viewers including you"} <output htmlFor="viewers"><bdi>{countLabel}</bdi></output></label>
+        <input id="viewers" type="range" min="1" max={FREE_ROOM_LIMIT+1} value={count} aria-valuetext={countLabel} onChange={e=>setCount(+e.target.value)}/>
+        <p aria-live="polite">{!overFree?(ar?"الغرفة المجانية تناسبكم.":"Your group fits in Free."):(ar?"استضف بلا حدود مع Premium.":"Host without a limit on Premium.")}</p>
       </section>
-      <div className="plans" data-tier={count<=3?"free":"plus"}>
+      <div className="plans" data-tier={!overFree?"free":"plus"}>
         <article className="card"><h2>{ar?'مجاني':'Free'}</h2>
           <p className="cost"><bdi className="amount">US$0</bdi>{ar?'دائمًا':'forever'}</p>
           <Includes items={free}/><DownloadLink/>

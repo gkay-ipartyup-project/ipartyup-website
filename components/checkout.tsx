@@ -41,7 +41,7 @@ export function Checkout({mode,error}:{mode:PaymentMode;error?:'details'|'paymen
     <div className="wrap purchase base-pad">
       <section className="card">
         <div className="ticket"><img alt="" src="/studio/badge.webp" width="62" height="62"/><h2>Premium Supporter</h2></div>
-        <p>{ar?'عضوية رقمية تمنحك المكتبة الكاملة بجودة HD وغرفًا لما يصل إلى ١٢ مشاهدًا وإمكانية استضافة صديق مجاني وزينة حصرية للملف الشخصي.':'Digital membership unlocking the full HD library, 12-viewer rooms, 1 free guest pass per room and exclusive profile decor.'}</p>
+        <p>{ar?'عضوية رقمية تفتح المكتبة الكاملة بجودة HD وتتيح استضافة عدد غير محدود من الأشخاص وزينة حصرية للملف الشخصي. للمحتوى الحصري لخطة Premium، يمكنك دعوة ضيف واحد بحساب مجاني.':'Get the full HD library, unlimited room size when you host and exclusive profile decorations. For Premium-only titles, you can bring one guest on a Free account.'}</p>
         <dl>
           <div><dt>{ar?'المنتج':'Product'}</dt><dd>{ar?'بطاقة Premium لشهر واحد':'1-Month Digital Pass'}</dd></div>
           <div><dt>{ar?'التسليم':'Delivery'}</dt><dd>{ar?'رقمي خلال ٢٤ ساعة':'Digital within 24 hours'}</dd></div>

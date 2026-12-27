@@ -1,3 +1,4 @@
+import { FREE_ROOM_LIMIT } from "@/lib/room-plans"
 import { GOOGLE_PLAY_URL } from "@/lib/constants"
 import { DEFAULT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/seo"
 
@@ -27,9 +28,9 @@ export function SiteData() {
       operatingSystem: ["Android", "Windows", "macOS"],
       url: SITE_URL + "/", image: SITE_URL + DEFAULT_OG_IMAGE.url,
       downloadUrl: SITE_URL + "/download", installUrl: GOOGLE_PLAY_URL,
-      featureList: ["Synchronized playback", "Private watch parties", "Voice chat", "Text chat"],
+      featureList: ["Synchronized playback", "Private watch parties", "Voice chat", "Text chat", "Avatar frames", "Profile effects", "Nameplates"],
       offers: {
-        "@type": "Offer", name: "Free rooms for up to three viewers",
+        "@type": "Offer", name: `Free rooms for up to ${FREE_ROOM_LIMIT} people`,
         price: "0", priceCurrency: "USD", url: SITE_URL + "/pricing",
       },
     },

@@ -4,7 +4,7 @@ import {Download, ArrowUpRight, RefreshCw, ChevronDown} from "lucide-react"
 import Link from "next/link"
 import { Frame } from "./frame"
 import { useLanguage } from "@/lib/language-context"
-import { GOOGLE_PLAY_URL,SUPABASE_PUBLIC_URL } from "@/lib/constants"
+import { TELEGRAM_COMMUNITY_URL,GOOGLE_PLAY_URL,SUPABASE_PUBLIC_URL } from "@/lib/constants"
 import type {LatestDownloads} from "@/lib/public-data"
 
 function version(v?:string|null){return v ? "v"+v.replace(/^v/i,"") : ""}
@@ -54,8 +54,9 @@ export function DownloadClient({initialData}:{initialData:LatestDownloads|null})
       const hasUpdate=v && data?.latest_version && version(data.latest_version).localeCompare(v,"en",{numeric:true})>0
       return <div className="build" data-device={device===id} id={id} key={id}>
         <img width="38" height="38" src={'/'+logo+'.webp'} alt=""/>
-        <div><h3>{name}</h3>{device===id&&id!=="ios"&&<small>{ar?"جهازك":"Your device"}</small>}<span>{id==='ios'?(ar?'غير متوفر حالياً':'Not available yet'):url?[v,release,info?.size?(info.size/1048576).toFixed(1)+' MB':null,id==='android'?'Google Play':''].filter(Boolean).join(' · '):checking?(ar?'جار التحقق':'Checking…'):(ar?'غير متاح الآن':'Currently unavailable')}</span>
+        <div><h3>{name}</h3>{device===id&&id!=="ios"&&<small>{ar?"جهازك":"Your device"}</small>}<span>{id==='ios'?(ar?'قريباً. نعلن عن الإطلاق أولاً على تيليجرام.':'Coming soon. Get the launch news on Telegram first.'):url?[v,release,info?.size?(info.size/1048576).toFixed(1)+' MB':null,id==='android'?'Google Play':''].filter(Boolean).join(' · '):checking?(ar?'جار التحقق':'Checking…'):(ar?'غير متاح الآن':'Currently unavailable')}</span>
         {hasUpdate&&<small>{ar?'تحديث داخل التطبيق':'In-app update'} · {version(data.latest_version)}</small>}</div>
+        {id==="ios"&&<a className="action bordered" href={TELEGRAM_COMMUNITY_URL} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={17}/>{ar?"تيليجرام":"Telegram"}</a>}
         {url&&<a className={device===id?"action green":"action bordered"} aria-label={(ar?"تحميل ":"Download ")+name} href={url} {...(id==='android'?{target:"_blank",rel:"noreferrer"}:{download:true})}>{id==='android'?<><ArrowUpRight size={17}/>Google Play</>:<><Download size={17}/>{ar?'تحميل':'Download'}</>}</a>}
       </div>
     })}</div>

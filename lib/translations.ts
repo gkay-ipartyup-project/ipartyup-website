@@ -1,3 +1,5 @@
+import { ROOM_CAPACITY, PREMIUM_GUEST } from "./room-plans"
+
 export interface FAQItem {
   q: string
   a: string
@@ -248,7 +250,7 @@ export const translations: Record<"en" | "ar", TranslationSchema> = {
         },
         {
           q: "Do my friends need Premium to join my room?",
-          a: "Nope. Anyone with a free account can join rooms right away. Free users can host rooms up to 3 viewers. Premium Supporters can host rooms up to 12 viewers and even bring a free-tier friend into Premium-only titles with them.",
+          a: "Anyone with a free account can join a room. " + ROOM_CAPACITY.en + " " + PREMIUM_GUEST.en,
         },
         {
           q: "How much does iPartyUp cost, and how do I become a Supporter?",
@@ -256,7 +258,7 @@ export const translations: Record<"en" | "ar", TranslationSchema> = {
         },
         {
           q: "What perks do Premium Supporters unlock?",
-          a: "Full access to the entire HD library, watch rooms up to 12 viewers, inviting 1 free-tier friend into Premium content, floating fullscreen chat, dashboard release notifications, synced Continue Watching across sessions, exclusive Profile Decorations and Supporter badge, priority content requests every 24 hours instead of 72, and direct chat with the developer.",
+          a: "Full access to the entire HD library, unlimited room size when hosting, inviting 1 free-tier friend into Premium content, floating fullscreen chat, dashboard release notifications, synced Continue Watching across sessions, exclusive Profile Decorations and Supporter badge, priority content requests every 24 hours instead of 72, and direct chat with the developer.",
         },
         {
           q: "What are Profile Decorations and Prime Tokens?",
@@ -456,7 +458,7 @@ export const translations: Record<"en" | "ar", TranslationSchema> = {
         },
         {
           q: "هل يحتاج أصدقائي لاشتراك Premium للانضمام إلي؟",
-          a: "لا أبداً. أي شخص يملك حساباً مجانياً يمكنه الانضمام لغرفك فوراً. تتيح الباقة المجانية استضافة حتى 3 مشاهدين، بينما يتيح اشتراك الداعم المميز استضافة حتى 12 مشاهداً ودعوة صديق من الفئة المجانية لمشاهدة محتوى Premium معك.",
+          a: "يمكن لأي شخص لديه حساب مجاني الانضمام إلى غرفة. " + ROOM_CAPACITY.ar + " " + PREMIUM_GUEST.ar,
         },
         {
           q: "كم تبلغ تكلفة التطبيق وكيف أشترك كداعم مميز؟",
@@ -464,7 +466,7 @@ export const translations: Record<"en" | "ar", TranslationSchema> = {
         },
         {
           q: "ما هي المزايا التي يفتحها اشتراك الداعم المميز (Premium)؟",
-          a: "فتح كامل المكتبة الترفيهية بجودة HD، غرف مشاهدة حتى 12 شخصاً، دعوة صديق مجاني لمحتوى Premium، نافذة المحادثة العائمة بملء الشاشة، لوحة إشعارات الإصدارات الجديدة، مزامنة متابعة المشاهدة بين الجلسات، زينة الملف الشخصي الحصرية وشارة الداعم، أولوية طلبات المحتوى كل 24 ساعة بدلاً من 72، والتواصل المباشر مع المطور.",
+          a: "فتح كامل المكتبة الترفيهية بجودة HD، غرف مشاهدة بلا حدّ لعدد المشاركين، دعوة صديق مجاني لمحتوى Premium، نافذة المحادثة العائمة بملء الشاشة، لوحة إشعارات الإصدارات الجديدة، مزامنة متابعة المشاهدة بين الجلسات، زينة الملف الشخصي الحصرية وشارة الداعم، أولوية طلبات المحتوى كل 24 ساعة بدلاً من 72، والتواصل المباشر مع المطور.",
         },
         {
           q: "ما هي زينة الملف الشخصي ونقاط Prime Tokens؟",

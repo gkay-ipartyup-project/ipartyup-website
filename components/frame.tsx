@@ -1,4 +1,5 @@
 "use client"
+import { FREE_ROOM_LIMIT } from '@/lib/room-plans'
 import { Navbar } from './navbar'
 import { Footer } from './footer'
 import { useLanguage } from '@/lib/language-context'
@@ -24,7 +25,7 @@ export function Callout(){
   const {isArabic:ar} = useLanguage()
   return <section className="callout"><div className="wrap">
     <div><h2>{ar?"جاهز لسهرة الفيلم؟":"Who’s coming tonight?"}</h2>
-    <p>{ar?"ابدأ بغرفة مجانية لثلاثة مشاهدين.":"Your first room fits three people for free."}</p></div>
+    <p>{ar?`ادعُ أصدقاءك إلى غرفة مجانية تتسع لـ ${FREE_ROOM_LIMIT} شخصاً.`:`Host a free watch party for up to ${FREE_ROOM_LIMIT} people.`}</p></div>
     <Link href="/download" className="action green">{ar?"حمّل iPartyUp":"Get iPartyUp"} <ArrowRight className="arrow" size={19}/></Link>
   </div></section>
 }

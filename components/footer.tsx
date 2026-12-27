@@ -115,7 +115,7 @@ export function Footer() {
       </div>
       <div><h3>{ar?"استكشف":"Explore"}</h3>
         <Link href="/#features">{ar?"المزايا":"Features"}</Link>
-        <Link href="/rave-alternative">{ar?"مقارنة تطبيقات المشاهدة":"Compare watch party apps"}</Link>
+        <Link href="/rave-alternative">{ar?"لماذا iPartyUp؟":"Why iPartyUp?"}</Link>
         <Link href="/pricing">{ar?"الأسعار":"Pricing"}</Link>
         <Link href="/checkout">{ar?"شراء Premium":"Checkout"}</Link>
         <Link href="/download">{ar?"تحميل":"Download"}</Link>
